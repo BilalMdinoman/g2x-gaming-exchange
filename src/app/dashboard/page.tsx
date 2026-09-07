@@ -10,6 +10,7 @@ export const dynamic = "force-dynamic";
 export const metadata = { title: "Dashboard" };
 
 const SECTIONS: { label: string; desc: string; icon: IconName; href: string }[] = [
+  { label: "My Tournaments", desc: "Registrations, fixtures & results", icon: "trophy", href: "/dashboard/tournaments" },
   { label: "My Purchases", desc: "Orders you've placed", icon: "bag", href: "/dashboard/purchases" },
   { label: "My Listings", desc: "Accounts you're selling", icon: "tag", href: "/dashboard/listings" },
   { label: "My Sales", desc: "Accounts you've sold", icon: "coin", href: "/dashboard/sales" },
@@ -95,11 +96,14 @@ export default async function DashboardPage() {
 
         {/* Quick actions */}
         <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-          <Link href="/marketplace" className="btn-secondary px-6 py-3">
-            Browse marketplace
+          <Link href="/arena" className="btn-secondary px-6 py-3">
+            Explore tournaments
+          </Link>
+          <Link href={`/players/${user.id}`} className="btn-secondary px-6 py-3">
+            View my player profile
           </Link>
           <Link href={`/seller/${user.id}`} className="btn-secondary px-6 py-3">
-            View my public profile
+            View my seller profile
           </Link>
         </div>
 

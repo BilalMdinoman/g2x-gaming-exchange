@@ -75,8 +75,8 @@ export default async function SellerProfilePage({
                 </span>
               )}
             </div>
-            {profile.bio && (
-              <p className="mt-3 max-w-2xl text-sm text-white/70">{profile.bio}</p>
+            {(profile.seller_bio || profile.bio) && (
+              <p className="mt-3 max-w-2xl text-sm text-white/70">{profile.seller_bio || profile.bio}</p>
             )}
           </div>
         </div>

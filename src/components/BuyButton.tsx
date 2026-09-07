@@ -20,7 +20,7 @@ export function BuyButton({
   }
 
   return (
-    <button onClick={onClick} className="btn-primary py-4 text-base">
+    <button onClick={onClick} className="btn-primary py-2.5 text-sm">
       Buy Now
     </button>
   );

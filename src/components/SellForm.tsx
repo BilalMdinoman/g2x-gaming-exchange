@@ -479,7 +479,7 @@ export function SellForm({ commission = DEFAULT_COMMISSION }: { commission?: Com
         <button
           type="submit"
           disabled={pending}
-          className="btn-primary w-full py-4 text-base"
+          className="btn-primary w-full py-2.5 text-sm"
         >
           {pending ? progress ?? "Saving…" : "Submit listing for review"}
         </button>

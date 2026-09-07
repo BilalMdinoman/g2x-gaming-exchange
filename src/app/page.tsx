@@ -1,46 +1,62 @@
 import Link from "next/link";
 import { GAMES } from "@/lib/data";
 import { getFeaturedListings } from "@/lib/queries";
+import {
+  getHomepageSettings,
+  getTournaments,
+  getActiveFeaturedPlayers,
+} from "@/lib/tournaments";
 import { ListingCard } from "@/components/ListingCard";
+import { TournamentCard, gameLabel } from "@/components/TournamentCard";
 import { Icon, type IconName } from "@/components/Icon";
 import { Reveal } from "@/components/Reveal";
 
 export const dynamic = "force-dynamic";
 
-const TRUST: { icon: IconName; title: string; body: string }[] = [
+// The four product pillars (spec §1) — rendered in the EXACT original trust-card design.
+const PILLARS: { icon: IconName; title: string; body: string; href: string }[] = [
   {
-    icon: "verified",
-    title: "Verified listings",
-    body: "Listings are reviewed before they go live, and verified accounts are clearly marked.",
+    icon: "swords",
+    title: "Compete",
+    body: "Enter tournaments and leagues, climb real standings and win championships.",
+    href: "/arena",
   },
   {
-    icon: "lock",
-    title: "Tracked transactions",
-    body: "Every order moves through clear, tracked stages from payment to handover.",
-  },
-  {
-    icon: "shield",
-    title: "Buyer & seller protection",
-    body: "A structured dispute process protects both sides if something goes wrong.",
+    icon: "users",
+    title: "Connect",
+    body: "Build your gaming profile, meet players and talk in tournament chat.",
+    href: "/players",
   },
   {
     icon: "tag",
-    title: "Transparent pricing",
-    body: "See the price and any platform fee up front, before you ever pay.",
+    title: "Trade",
+    body: "Buy, sell and trade gaming accounts and digital gaming assets, safely.",
+    href: "/marketplace",
+  },
+  {
+    icon: "trophy",
+    title: "Discover",
+    body: "Find upcoming competitions, live matches and standout players.",
+    href: "/arena",
   },
 ];
 
 const STEPS = [
-  { n: 1, t: "Place order", d: "Pick an account and start a tracked order." },
-  { n: 2, t: "Make payment", d: "Follow the exact payment instructions shown." },
-  { n: 3, t: "Payment verified", d: "Our team confirms the payment was received." },
-  { n: 4, t: "Account delivered", d: "The seller hands over the account securely." },
-  { n: 5, t: "You confirm", d: "Check the account and confirm you received it." },
-  { n: 6, t: "Completed", d: "The transaction closes and the seller is paid." },
+  { n: 1, t: "Create your profile", d: "Sign up once and build your G2X gaming identity." },
+  { n: 2, t: "Compete or trade", d: "Join a tournament or browse the marketplace." },
+  { n: 3, t: "Play tracked matches", d: "Follow the exact fixtures, results and rankings." },
+  { n: 4, t: "Payment verified", d: "For trades, our team confirms the payment was received." },
+  { n: 5, t: "Handover & confirm", d: "Accounts are handed over securely and confirmed." },
+  { n: 6, t: "Build your reputation", d: "Wins, rankings and completed trades grow your profile." },
 ];
 
 export default async function HomePage() {
-  const featured = await getFeaturedListings();
+  const settings = await getHomepageSettings();
+  const [featured, upcoming, featuredPlayers] = await Promise.all([
+    getFeaturedListings(),
+    getTournaments({ status: ["UPCOMING", "REGISTRATION_OPEN", "REGISTRATION_CLOSED", "LIVE"], limit: 6 }),
+    getActiveFeaturedPlayers(3),
+  ]);
 
   return (
     <>
@@ -52,7 +68,7 @@ export default async function HomePage() {
         {/* Banner artwork (replaceable: /public/brand/g2x-hero.png) */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src="/brand/g2x-hero.png"
+          src={settings.banner_image_url ?? "/brand/g2x-hero.png"}
           alt=""
           aria-hidden
           className="absolute inset-0 h-full w-full object-cover object-center"
@@ -76,16 +92,16 @@ export default async function HomePage() {
         <div className="relative flex min-h-[50vw] items-center justify-center px-4 py-6 text-center sm:min-h-[500px] sm:py-20 md:min-h-[600px]">
           <div className="animate-fade-up flex flex-col items-center gap-2.5 sm:flex-row sm:gap-3">
             <Link
-              href="/marketplace"
-              className="btn-primary px-4 py-2 text-xs shadow-glow sm:px-8 sm:py-4 sm:text-base"
+              href="/arena"
+              className="btn-primary px-4 py-2 text-xs shadow-glow sm:px-6 sm:py-2.5 sm:text-sm"
             >
-              Browse Marketplace
+              Explore Tournaments
             </Link>
             <Link
-              href="/sell"
-              className="btn-secondary bg-white/10 px-4 py-2 text-xs backdrop-blur sm:px-8 sm:py-4 sm:text-base"
+              href="/marketplace"
+              className="btn-secondary bg-white/10 px-4 py-2 text-xs backdrop-blur sm:px-6 sm:py-2.5 sm:text-sm"
             >
-              Sell Account
+              Browse Marketplace
             </Link>
           </div>
         </div>
@@ -105,39 +121,117 @@ export default async function HomePage() {
           <p className="text-xs font-semibold uppercase tracking-[0.3em] text-brand-light">
             G2X The Gaming Exchange
           </p>
-          <h1 className="mx-auto mt-4 max-w-4xl text-4xl font-extrabold tracking-tight text-white sm:text-6xl">
-            Buy. Sell. Trade. <span className="text-brand-light">Game.</span>
+          <h1 className="mx-auto mt-4 max-w-3xl text-3xl font-extrabold leading-tight tracking-tight text-white sm:text-5xl">
+            Compete. Connect. Trade. <span className="text-brand-light">Game.</span>
           </h1>
-          <p className="mx-auto mt-5 max-w-2xl text-lg text-white/70">
-            G2X is a gaming marketplace where players can buy, sell, and trade
-            gaming accounts and digital gaming assets in one trusted platform.
+          <p className="mx-auto mt-5 max-w-2xl text-base text-white/70 sm:text-lg">
+            A competitive gaming platform where players connect, compete, trade and
+            build their gaming identity. From tournaments and player rankings to a
+            trusted marketplace for gaming accounts and digital gaming assets.
           </p>
         </div>
       </section>
 
-      {/* ---------------- TRUST ---------------- */}
+      {/* ---------------- PILLARS (original trust-card design) ---------------- */}
       <section className="container-content py-16">
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {TRUST.map((t, i) => (
+          {PILLARS.map((t, i) => (
             <Reveal key={t.title} delay={i * 90}>
-              <div className="card h-full p-6 transition hover:shadow-card-hover">
+              <Link href={t.href} className="card block h-full p-6 transition hover:shadow-card-hover">
                 <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand/15 text-brand-light">
                   <Icon name={t.icon} size={22} />
                 </div>
                 <h3 className="mt-4 font-semibold text-white">{t.title}</h3>
                 <p className="mt-1.5 text-sm text-slate-400">{t.body}</p>
-              </div>
+              </Link>
             </Reveal>
           ))}
         </div>
       </section>
 
+      {/* ---------------- TOURNAMENTS (promo, not the full system) ---------------- */}
+      {settings.show_tournaments && (
+        <section className="container-content py-16">
+          <div className="mb-6 flex items-end justify-between">
+            <div>
+              <h2 className="text-2xl font-bold text-white">Tournaments</h2>
+              <p className="text-sm text-slate-400">Compete for prizes across G2X.</p>
+            </div>
+            <Link href="/arena" className="text-sm font-semibold text-brand-light hover:text-white">
+              View all
+            </Link>
+          </div>
+          {upcoming.length === 0 ? (
+            <div className="card flex flex-col items-center justify-center py-14 text-center">
+              <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand/15 text-brand-light">
+                <Icon name="trophy" size={26} />
+              </span>
+              <h3 className="mt-3 font-semibold text-white">No tournaments yet</h3>
+              <p className="mt-1 max-w-sm text-sm text-slate-400">
+                New G2X competitions appear here as soon as they open for registration.
+              </p>
+              <Link href="/signup" className="btn-primary mt-5">
+                Create Free Account
+              </Link>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {upcoming.map((t, i) => (
+                <Reveal key={t.id} delay={i * 80}>
+                  <TournamentCard t={t} />
+                </Reveal>
+              ))}
+            </div>
+          )}
+        </section>
+      )}
+
+      {/* ---------------- FEATURED PLAYERS (original games-card design) ---------------- */}
+      {settings.show_players && featuredPlayers.length > 0 && (
+        <section className="container-content pb-4">
+          <div className="mb-6">
+            <h2 className="text-2xl font-bold text-white">Featured players</h2>
+            <p className="text-sm text-slate-400">Recognising G2X&apos;s standout competitors.</p>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {featuredPlayers.map((fp, i) => (
+              <Reveal key={fp.id} delay={i * 90}>
+                <Link
+                  href={fp.player_id ? `/players/${fp.player_id}` : "/players"}
+                  className="card group flex items-center gap-4 p-5 transition hover:shadow-card-hover"
+                >
+                  <span className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-white/10 bg-brand/10 text-xl font-extrabold text-brand-light">
+                    {fp.image_url || fp.player?.avatar_url ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={fp.image_url ?? fp.player?.avatar_url ?? ""} alt="" className="h-full w-full object-cover" />
+                    ) : (
+                      (fp.player?.display_name ?? "G").charAt(0)
+                    )}
+                  </span>
+                  <div className="min-w-0">
+                    <h3 className="truncate font-semibold text-white group-hover:text-brand-light">
+                      {fp.player?.display_name ?? "G2X Player"}
+                    </h3>
+                    <p className="truncate text-sm text-slate-400">
+                      {fp.title ?? fp.achievement ?? gameLabel(fp.game_slug)}
+                    </p>
+                  </div>
+                  <span className="ml-auto text-brand-light transition group-hover:translate-x-1">
+                    <Icon name="arrow-right" />
+                  </span>
+                </Link>
+              </Reveal>
+            ))}
+          </div>
+        </section>
+      )}
+
       {/* ---------------- GAMES (categories inside G2X) ---------------- */}
-      <section className="container-content pb-4">
+      <section className="container-content py-16">
         <div className="mb-6">
           <h2 className="text-2xl font-bold text-white">Browse by game</h2>
           <p className="text-sm text-slate-400">
-            More categories are added to G2X over time.
+            More games are added to G2X over time, for both competitions and the marketplace.
           </p>
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
@@ -165,48 +259,51 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* ---------------- FEATURED ---------------- */}
-      <section className="container-content py-16">
-        <div className="mb-6 flex items-end justify-between">
-          <div>
-            <h2 className="text-2xl font-bold text-white">Featured accounts</h2>
-            <p className="text-sm text-slate-400">Hand-picked listings from trusted sellers.</p>
-          </div>
-          <Link href="/marketplace" className="text-sm font-semibold text-brand-light hover:text-white">
-            View all
-          </Link>
-        </div>
-        {featured.length === 0 ? (
-          <div className="card flex flex-col items-center justify-center py-14 text-center">
-            <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand/15 text-brand-light">
-              <Icon name="gamepad" size={26} />
-            </span>
-            <h3 className="mt-3 font-semibold text-white">No listings yet</h3>
-            <p className="mt-1 max-w-sm text-sm text-slate-400">
-              Be the first to list an account, approved listings appear here.
-            </p>
-            <Link href="/sell" className="btn-primary mt-5">
-              Sell an account
+      {/* ---------------- FEATURED MARKETPLACE ---------------- */}
+      {settings.show_marketplace && (
+        <section className="container-content py-16">
+          <div className="mb-6 flex items-end justify-between">
+            <div>
+              <h2 className="text-2xl font-bold text-white">Featured accounts</h2>
+              <p className="text-sm text-slate-400">Hand-picked listings from trusted sellers.</p>
+            </div>
+            <Link href="/marketplace" className="text-sm font-semibold text-brand-light hover:text-white">
+              View all
             </Link>
           </div>
-        ) : (
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {featured.map((l, i) => (
-              <Reveal key={l.id} delay={i * 80}>
-                <ListingCard listing={l} />
-              </Reveal>
-            ))}
-          </div>
-        )}
-      </section>
+          {featured.length === 0 ? (
+            <div className="card flex flex-col items-center justify-center py-14 text-center">
+              <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand/15 text-brand-light">
+                <Icon name="gamepad" size={26} />
+              </span>
+              <h3 className="mt-3 font-semibold text-white">No listings yet</h3>
+              <p className="mt-1 max-w-sm text-sm text-slate-400">
+                Be the first to list an account, approved listings appear here.
+              </p>
+              <Link href="/sell" className="btn-primary mt-5">
+                Sell an account
+              </Link>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {featured.map((l, i) => (
+                <Reveal key={l.id} delay={i * 80}>
+                  <ListingCard listing={l} />
+                </Reveal>
+              ))}
+            </div>
+          )}
+        </section>
+      )}
+
 
       {/* ---------------- HOW IT WORKS ---------------- */}
       <section className="border-y border-white/10 bg-card py-16">
         <div className="container-content">
           <div className="mb-8 text-center">
-            <h2 className="text-2xl font-bold text-white">How it works</h2>
+            <h2 className="text-2xl font-bold text-white">How G2X works</h2>
             <p className="mt-1 text-sm text-slate-400">
-              Every order is tracked through six clear stages.
+              One platform to compete, connect and trade.
             </p>
           </div>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -239,18 +336,17 @@ export default async function HomePage() {
             }}
           />
           <div className="relative">
-            <h2 className="text-2xl font-bold sm:text-3xl">Ready to buy or sell?</h2>
+            <h2 className="text-2xl font-bold sm:text-3xl">Ready to play?</h2>
             <p className="mx-auto mt-3 max-w-md text-white/70">
-              Join G2X and trade gaming accounts and digital gaming assets with
-              clear pricing and a transaction workflow you can follow every step
-              of the way.
+              Join G2X to compete in tournaments, build your gaming identity and trade
+              gaming accounts and digital assets in one trusted platform.
             </p>
             <div className="mt-7 flex flex-col justify-center gap-3 sm:flex-row">
-              <Link href="/signup" className="btn-primary px-7 py-4 text-base">
+              <Link href="/signup" className="btn-primary px-6 py-2.5 text-sm">
                 Create Free Account
               </Link>
-              <Link href="/marketplace" className="btn-secondary px-7 py-4 text-base">
-                Explore Marketplace
+              <Link href="/arena" className="btn-secondary px-6 py-2.5 text-sm">
+                Explore Tournaments
               </Link>
             </div>
           </div>

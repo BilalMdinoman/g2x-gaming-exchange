@@ -2,9 +2,34 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Self-hosted display face for headings (Oswald) — local, no runtime fetch.
+   Condensed + sporty = organised, esports-style titles instead of generic bold. */
+@font-face {
+  font-family: "Oswald G2X";
+  src: url("/fonts/oswald-500.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Oswald G2X";
+  src: url("/fonts/oswald-600.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Oswald G2X";
+  src: url("/fonts/oswald-700.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   --font-inter: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue",
     Arial, sans-serif;
+  --font-display: "Oswald G2X", "Segoe UI", system-ui, sans-serif;
 }
 
 html {
@@ -44,10 +69,22 @@ body {
   }
 
   .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-navy disabled:cursor-not-allowed disabled:opacity-60;
+    @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-navy disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  /* Display heading utility — condensed Oswald, tight, organised. */
+  .font-display {
+    font-family: var(--font-display);
+    letter-spacing: 0.01em;
+  }
+  .heading-title {
+    font-family: var(--font-display);
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
   }
   .btn-primary {
-    @apply btn bg-gradient-to-b from-[#2563EB] to-[#1741B6] text-white shadow-glow hover:from-[#2f6bf0] hover:to-[#1d4ed8] active:scale-[0.99];
+    @apply btn bg-gradient-to-b from-[#1D4ED8] to-[#1A337A] text-white shadow-glow hover:from-[#2358E6] hover:to-[#1E3C8F] active:scale-[0.99];
   }
   .btn-secondary {
     @apply btn border border-white/15 bg-white/5 text-ink hover:border-brand/60 hover:bg-white/10 hover:text-white;

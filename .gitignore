@@ -28,3 +28,9 @@ next-env.d.ts
 
 # downloads / temp
 swc-*.tgz
+
+# design reference screenshots (not app code)
+/G2X/
+
+# local dev log
+dev-server.log

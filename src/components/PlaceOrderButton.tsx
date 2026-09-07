@@ -32,7 +32,7 @@ export function PlaceOrderButton({
       <button
         onClick={onClick}
         disabled={disabled || pending}
-        className="btn-primary w-full py-4 text-base disabled:opacity-60"
+        className="btn-primary w-full py-2.5 text-sm disabled:opacity-60"
       >
         {pending ? "Placing order…" : "Place order"}
       </button>

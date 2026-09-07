@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useActionState } from "react";
 import { signIn, signUp, type AuthState } from "@/app/auth/actions";
 import { Logo } from "@/components/Logo";
+import { PasswordInput } from "@/components/PasswordInput";
 
 export function AuthForm({
   mode,
@@ -78,20 +79,24 @@ export function AuthForm({
 
           <div>
             <label className="text-sm font-semibold text-navy">Password</label>
-            <input
+            <PasswordInput
               name="password"
-              type="password"
               required
               autoComplete={isLogin ? "current-password" : "new-password"}
               placeholder={isLogin ? "Your password" : "At least 6 characters"}
               className="mt-1.5 w-full rounded-xl border border-slate-200 bg-surface px-4 py-3 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
             />
+            {isLogin && (
+              <div className="mt-1.5 text-right">
+                <Link href="/forgot-password" className="text-xs font-semibold text-brand hover:underline">Forgot password?</Link>
+              </div>
+            )}
           </div>
 
           <button
             type="submit"
             disabled={pending}
-            className="btn-primary w-full py-3.5 text-base"
+            className="btn-primary w-full py-2.5 text-sm"
           >
             {pending
               ? "Please wait…"

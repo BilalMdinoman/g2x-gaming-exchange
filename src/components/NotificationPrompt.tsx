@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import { Icon } from "@/components/Icon";
 
 const DISMISS_KEY = "g2x-notif-prompt-dismissed";
@@ -13,6 +14,7 @@ const DISMISS_KEY = "g2x-notif-prompt-dismissed";
  */
 export function NotificationPrompt() {
   const [show, setShow] = useState(false);
+  const pathname = usePathname();
 
   useEffect(() => {
     if (typeof window === "undefined" || !("Notification" in window)) return;
@@ -41,6 +43,9 @@ export function NotificationPrompt() {
     close();
   }
 
+  // The tournament hub is a full-screen app with its own bottom nav — don't
+  // overlap it with the global prompt.
+  if (pathname?.endsWith("/hub") || pathname?.endsWith("/claim")) return null;
   if (!show) return null;
 
   return (

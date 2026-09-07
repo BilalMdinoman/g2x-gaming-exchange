@@ -290,13 +290,18 @@ export async function getDashboardCounts() {
 // Public seller profile + their active listings (for the profile page).
 export async function getPublicProfile(id: string) {
   const supabase = await createClient();
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select(
-      "id, display_name, username, avatar_url, bio, country, rating, review_count, completed_transactions, is_suspended, suspension_reason, created_at"
-    )
-    .eq("id", id)
-    .maybeSingle();
+  const BASE = "id, display_name, username, avatar_url, bio, country, rating, review_count, completed_transactions, is_suspended, suspension_reason, created_at";
+  let profile: any = null;
+  {
+    // Prefer the selling bio; fall back if 0028 isn't applied yet.
+    const full = await supabase.from("profiles").select(`${BASE}, seller_bio`).eq("id", id).maybeSingle();
+    if (full.error && /column|does not exist|schema cache/i.test(full.error.message)) {
+      const base = await supabase.from("profiles").select(BASE).eq("id", id).maybeSingle();
+      profile = base.data;
+    } else {
+      profile = full.data;
+    }
+  }
   if (!profile) return null;
 
   const { data: listings } = await withPresenceFallback((select) =>

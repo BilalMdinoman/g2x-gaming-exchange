@@ -63,6 +63,54 @@ const FAQ: { q: string; a: React.ReactNode }[] = [
       </>
     ),
   },
+  {
+    q: "How do I join a tournament?",
+    a: (
+      <>
+        Open the{" "}
+        <Link href="/arena" className="text-brand-light underline">G2X Arena</Link>,
+        pick a tournament and tap Register while registration is open. Free
+        tournaments confirm instantly. Paid ones ask for the entry fee by bank
+        transfer plus a screenshot, then an admin confirms your spot. After that
+        you get the tournament space with fixtures, standings and chat.
+      </>
+    ),
+  },
+  {
+    q: "I submitted my match result but my stats didn't change.",
+    a: (
+      <>
+        A submitted result isn&apos;t official until an admin confirms it (this
+        prevents cheating). Once it&apos;s confirmed, the standings and your wins,
+        losses, goals and profile stats update automatically.
+      </>
+    ),
+  },
+  {
+    q: "How do posts, follows and messages work?",
+    a: (
+      <>
+        In the{" "}
+        <Link href="/community" className="text-brand-light underline">Community</Link>{" "}
+        you can post text or one photo (one photo post per day), like, comment and
+        follow players. You can privately{" "}
+        <Link href="/messages" className="text-brand-light underline">message</Link>{" "}
+        any player you follow, and block anyone you don&apos;t want to hear from.
+      </>
+    ),
+  },
+  {
+    q: "How do I set up my gaming profile?",
+    a: (
+      <>
+        New players complete their gaming profile first (name, username, photo,
+        games and more). You can edit it any time under{" "}
+        <Link href="/dashboard/settings" className="text-brand-light underline">Settings</Link>,
+        and it shows on your public player profile along with your real
+        competitive stats.
+      </>
+    ),
+  },
 ];
 
 export default function SupportPage() {

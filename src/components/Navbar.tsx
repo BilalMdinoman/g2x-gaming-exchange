@@ -9,9 +9,9 @@ import { Icon } from "@/components/Icon";
 import { useLiveNotifications } from "@/lib/useLiveNotifications";
 
 const NAV_LINKS = [
+  { href: "/arena", label: "G2X Arena" },
+  { href: "/players", label: "Players" },
   { href: "/marketplace", label: "Marketplace" },
-  { href: "/sell", label: "Sell" },
-  { href: "/how-it-works", label: "How It Works" },
   { href: "/community", label: "Community" },
   { href: "/support", label: "Support" },
 ];
@@ -34,6 +34,7 @@ export function Navbar({
   const [open, setOpen] = useState(false);
   const [account, setAccount] = useState(false);
   const pathname = usePathname();
+  // The admin dashboard uses its own left sidebar — hide the global navbar there.
   const isActive = (href: string) =>
     href === "/" ? pathname === "/" : pathname.startsWith(href);
   const initial = (displayName ?? "U").charAt(0).toUpperCase();
@@ -53,6 +54,9 @@ export function Navbar({
       )}
     </span>
   );
+
+  // Admin dashboard has its own sidebar — no global navbar there.
+  if (pathname === "/admin") return null;
 
   return (
     <header className="sticky top-0 z-50 border-b border-white/10 bg-navy/95 backdrop-blur">
@@ -192,6 +196,20 @@ export function Navbar({
                           <Icon name="shield" size={16} className="text-brand-light" /> Admin
                         </Link>
                       )}
+                      <Link
+                        href="/messages"
+                        onClick={() => setAccount(false)}
+                        className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-white/80 transition hover:bg-white/5 hover:text-white"
+                      >
+                        <Icon name="chat" size={16} className="text-brand-light" /> Messages
+                      </Link>
+                      <Link
+                        href="/dashboard/settings"
+                        onClick={() => setAccount(false)}
+                        className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-white/80 transition hover:bg-white/5 hover:text-white"
+                      >
+                        <Icon name="gear" size={16} className="text-brand-light" /> Settings
+                      </Link>
                     </div>
                     <div className="border-t border-white/10 p-1.5">
                       <form action={signOut}>
@@ -318,6 +336,20 @@ export function Navbar({
                       <Icon name="shield" size={18} className="text-brand-light" /> Admin
                     </Link>
                   )}
+                  <Link
+                    href="/messages"
+                    onClick={() => setOpen(false)}
+                    className="flex items-center gap-3 border-t border-white/10 px-4 py-3 text-sm font-medium text-white/85 transition hover:bg-white/5"
+                  >
+                    <Icon name="chat" size={18} className="text-brand-light" /> Messages
+                  </Link>
+                  <Link
+                    href="/dashboard/settings"
+                    onClick={() => setOpen(false)}
+                    className="flex items-center gap-3 border-t border-white/10 px-4 py-3 text-sm font-medium text-white/85 transition hover:bg-white/5"
+                  >
+                    <Icon name="gear" size={18} className="text-brand-light" /> Settings
+                  </Link>
                   <form action={signOut} className="border-t border-white/10">
                     <button className="flex w-full items-center gap-3 px-4 py-3 text-sm font-medium text-white/70 transition hover:bg-danger/10 hover:text-[#f87171]">
                       <Icon name="logout" size={18} /> Log out

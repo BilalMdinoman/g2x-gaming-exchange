@@ -21,6 +21,7 @@ export type IconName =
   | "search"
   | "menu"
   | "close"
+  | "trash"
   | "warning"
   | "scale"
   | "gamepad"
@@ -29,7 +30,19 @@ export type IconName =
   | "play"
   | "chevron-down"
   | "logout"
-  | "arrow-right";
+  | "arrow-right"
+  | "trophy"
+  | "users"
+  | "calendar"
+  | "flag"
+  | "swords"
+  | "medal"
+  | "chart"
+  | "clock"
+  | "pin"
+  | "home"
+  | "list"
+  | "chat";
 
 const PATHS: Record<IconName, React.ReactNode> = {
   check: <path d="M20 6 9 17l-5-5" />,
@@ -96,6 +109,13 @@ const PATHS: Record<IconName, React.ReactNode> = {
   ),
   menu: <path d="M4 7h16M4 12h16M4 17h16" />,
   close: <path d="M6 6l12 12M18 6 6 18" />,
+  trash: (
+    <>
+      <path d="M4 7h16M10 4h4a1 1 0 0 1 1 1v2H9V5a1 1 0 0 1 1-1Z" />
+      <path d="M6 7l1 13a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-13" />
+      <path d="M10 11v7M14 11v7" />
+    </>
+  ),
   warning: (
     <>
       <path d="M12 3 2 20h20L12 3Z" />
@@ -136,6 +156,79 @@ const PATHS: Record<IconName, React.ReactNode> = {
     </>
   ),
   "arrow-right": <path d="M5 12h14M13 6l6 6-6 6" />,
+  trophy: (
+    <>
+      <path d="M7 4h10v4a5 5 0 0 1-10 0V4Z" />
+      <path d="M7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3" />
+      <path d="M12 13v4M9 21h6M10 17h4v4h-4z" />
+    </>
+  ),
+  users: (
+    <>
+      <circle cx="9" cy="8" r="3" />
+      <path d="M3 20a6 6 0 0 1 12 0M16 6a3 3 0 0 1 0 6M18 20a5.5 5.5 0 0 0-3-4.9" />
+    </>
+  ),
+  calendar: (
+    <>
+      <rect x="3" y="5" width="18" height="16" rx="2" />
+      <path d="M3 9h18M8 3v4M16 3v4" />
+    </>
+  ),
+  flag: (
+    <>
+      <path d="M5 21V4M5 4h11l-1.5 3L16 10H5" />
+    </>
+  ),
+  swords: (
+    <>
+      <path d="M14 3h5v5M19 3l-8 8M9.5 12.5 3 19l2 2 6.5-6.5" />
+      <path d="M10 3H5v5M5 3l8 8M14.5 12.5 21 19l-2 2-6.5-6.5" />
+    </>
+  ),
+  medal: (
+    <>
+      <circle cx="12" cy="15" r="5" />
+      <path d="M12 15v.01M9 3l3 6 3-6M8 3h8" />
+    </>
+  ),
+  chart: (
+    <>
+      <path d="M4 20V4M4 20h16" />
+      <path d="M8 16v-4M12 16V8M16 16v-6" />
+    </>
+  ),
+  clock: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 7v5l3 2" />
+    </>
+  ),
+  pin: (
+    <>
+      <path d="M12 21s-6-5.3-6-10a6 6 0 0 1 12 0c0 4.7-6 10-6 10Z" />
+      <circle cx="12" cy="11" r="2.2" />
+    </>
+  ),
+  chat: (
+    <>
+      <path d="M4 5h16v11H8l-4 4V5Z" />
+      <path d="M8 10h8M8 13h5" />
+    </>
+  ),
+  home: (
+    <>
+      <path d="M3 11.5 12 4l9 7.5" />
+      <path d="M5 10v10h14V10" />
+      <path d="M9 20v-6h6v6" />
+    </>
+  ),
+  list: (
+    <>
+      <path d="M8 6h13M8 12h13M8 18h13" />
+      <path d="M3.5 6h.01M3.5 12h.01M3.5 18h.01" />
+    </>
+  ),
 };
 
 export function Icon({

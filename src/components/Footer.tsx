@@ -3,19 +3,21 @@ import { Logo } from "@/components/Logo";
 
 const COLUMNS = [
   {
-    title: "Marketplace",
+    title: "Compete",
     links: [
-      { href: "/marketplace", label: "Browse Accounts" },
-      { href: "/marketplace?game=efootball", label: "eFootball" },
-      { href: "/marketplace?game=pubg", label: "PUBG" },
-      { href: "/sell", label: "Sell an Account" },
+      { href: "/arena", label: "Tournaments" },
+      { href: "/arena?status=live", label: "Live Competitions" },
+      { href: "/players", label: "Players" },
+      { href: "/community", label: "Community" },
+      { href: "/announcements", label: "Announcements" },
     ],
   },
   {
-    title: "Platform",
+    title: "Marketplace",
     links: [
+      { href: "/marketplace", label: "Browse Accounts" },
+      { href: "/sell", label: "Sell an Account" },
       { href: "/how-it-works", label: "How It Works" },
-      { href: "/community", label: "Community" },
       { href: "/support", label: "Support" },
     ],
   },
@@ -36,8 +38,9 @@ export function Footer() {
         <div className="col-span-2 md:col-span-1">
           <Logo withTagline href="/" />
           <p className="mt-3 max-w-xs text-sm text-white/60">
-            G2X is a gaming marketplace where players can buy, sell, and trade
-            gaming accounts and digital gaming assets in one trusted platform.
+            A competitive gaming platform where players connect, compete, trade,
+            and build their gaming identity — from tournaments and rankings to a
+            trusted gaming marketplace.
           </p>
         </div>
 

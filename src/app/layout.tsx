@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { Navbar } from "@/components/Navbar";
-import { Footer } from "@/components/Footer";
+import { ConditionalFooter } from "@/components/ConditionalFooter";
 import { SupportWidget } from "@/components/SupportWidget";
 import { NotificationPrompt } from "@/components/NotificationPrompt";
 import { PresenceHeartbeat } from "@/components/PresenceHeartbeat";
@@ -10,7 +10,7 @@ import { getUnreadCount } from "@/lib/notifications";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://g2x.netlify.app";
 const SITE_DESCRIPTION =
-  "G2X is a trusted gaming marketplace where players buy, sell and trade gaming accounts and digital gaming assets, with verified sellers, protected payments and dispute support.";
+  "G2X — The Gaming Exchange. A competitive gaming platform where players connect, compete, trade and build their gaming identity. From tournaments and player rankings to a trusted marketplace for gaming accounts and digital gaming assets.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -94,7 +94,7 @@ export default async function RootLayout({
 
   return (
     <html lang="en">
-      <body className="flex min-h-screen flex-col">
+      <body className="flex min-h-screen flex-col overflow-x-hidden">
         <Navbar
           isLoggedIn={!!user}
           displayName={displayName ?? null}
@@ -103,8 +103,8 @@ export default async function RootLayout({
           unreadCount={unreadCount}
           userId={user?.id ?? null}
         />
-        <main className="flex-1">{children}</main>
-        <Footer />
+        <main className="min-w-0 flex-1">{children}</main>
+        <ConditionalFooter />
         {user && <SupportWidget userId={user.id} />}
         {user && <PresenceHeartbeat />}
         <NotificationPrompt />

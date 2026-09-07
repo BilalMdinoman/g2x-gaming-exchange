@@ -4,6 +4,7 @@ import { getActiveFeaturedPlayers, getActiveGames } from "@/lib/tournaments";
 import { createClient } from "@/lib/supabase/server";
 import { setFeaturedPlayer } from "../tournaments/actions";
 import { PhotoUpload } from "@/components/PhotoUpload";
+import { PlayerPicker } from "@/components/PlayerPicker";
 import { Icon } from "@/components/Icon";
 
 export const dynamic = "force-dynamic";
@@ -25,7 +26,7 @@ export default async function FeaturedPlayerPage({
   const [current, games, { data: playerRows }] = await Promise.all([
     getActiveFeaturedPlayers(1),
     getActiveGames().catch(() => []),
-    supabase.from("profiles").select("id, display_name, username").order("display_name", { ascending: true }).limit(500),
+    supabase.from("profiles").select("id, display_name, username, avatar_url").order("display_name", { ascending: true }).limit(1000),
   ]);
   const active = current[0];
   const players = (playerRows as any[]) ?? [];
@@ -67,15 +68,8 @@ export default async function FeaturedPlayerPage({
         <form action={setFeaturedPlayer} className="card space-y-4 p-6">
           <div>
             <label className={LABEL}>Player</label>
-            <select name="player_id" required defaultValue="" className={INPUT}>
-              <option value="" disabled>Choose a player…</option>
-              {players.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.display_name || p.username || p.id}{p.username ? ` (@${p.username})` : ""}
-                </option>
-              ))}
-            </select>
-            <p className="mt-1.5 text-xs text-slate-500">Pick any G2X player — no need to copy their ID.</p>
+            <PlayerPicker players={players} name="player_id" placeholder="Search and choose a player…" />
+            <p className="mt-1.5 text-xs text-slate-500">Pick any G2X player — search by name or username, no ID needed.</p>
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <div>

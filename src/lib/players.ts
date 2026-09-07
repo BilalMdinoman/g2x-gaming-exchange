@@ -40,6 +40,21 @@ export async function getPlayerDirectory(search?: string): Promise<PlayerCard[]>
   }
 }
 
+// Every player (id + identity) for the searchable PlayerPicker dropdowns.
+export async function getAllPlayers(): Promise<{ id: string; display_name: string | null; username: string | null; avatar_url: string | null }[]> {
+  try {
+    const supabase = await createClient();
+    const { data } = await supabase
+      .from("profiles")
+      .select("id, display_name, username, avatar_url")
+      .order("display_name", { ascending: true })
+      .limit(1000);
+    return (data as any[]) ?? [];
+  } catch {
+    return [];
+  }
+}
+
 export type PlayerStats = {
   played: number;
   wins: number;

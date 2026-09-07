@@ -2,6 +2,7 @@ import Link from "next/link";
 import { requireSuperAdmin } from "@/lib/roles";
 import { createClient } from "@/lib/supabase/server";
 import { Icon } from "@/components/Icon";
+import { PlayerPicker } from "@/components/PlayerPicker";
 import { addFeaturedPlayer, updateFeaturedPlayer, removeFeaturedPlayer } from "./actions";
 
 export const dynamic = "force-dynamic";
@@ -20,7 +21,7 @@ export default async function FeaturedPlayersPage({ searchParams }: { searchPara
       .select("id, sort_order, is_active, achievement, title, player:profiles!featured_players_player_id_fkey(id, display_name, username, avatar_url, country)")
       .order("sort_order", { ascending: true, nullsFirst: false })
       .order("created_at", { ascending: false }),
-    supabase.from("profiles").select("id, display_name, username").order("display_name", { ascending: true }).limit(200),
+    supabase.from("profiles").select("id, display_name, username, avatar_url").order("display_name", { ascending: true }).limit(1000),
   ]);
 
   const rows = ((featured as any[]) ?? []).map((f) => ({ ...f, player: Array.isArray(f.player) ? f.player[0] : f.player }));
@@ -44,12 +45,7 @@ export default async function FeaturedPlayersPage({ searchParams }: { searchPara
             {ok && <div className="mb-3 rounded-lg border border-success/30 bg-success/10 p-2.5 text-sm text-success">Saved.</div>}
             {error && <div className="mb-3 rounded-lg border border-danger/30 bg-danger/10 p-2.5 text-sm text-[#f87171]">{error}</div>}
             <form action={addFeaturedPlayer} className="space-y-3">
-              <select name="player_id" required className="w-full rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2.5 text-sm text-white outline-none focus:border-brand">
-                <option value="">Select a player…</option>
-                {playerList.map((p) => (
-                  <option key={p.id} value={p.id}>{p.display_name || p.username || p.id}</option>
-                ))}
-              </select>
+              <PlayerPicker players={playerList} name="player_id" placeholder="Search and choose a player…" />
               <input name="achievement" placeholder="Highlight (optional) e.g. Kano Cup Champion" className="w-full rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2.5 text-sm text-white outline-none placeholder:text-slate-500 focus:border-brand" />
               <button className="btn-primary w-full justify-center">Add featured player</button>
             </form>

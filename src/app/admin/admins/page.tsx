@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { requireSuperAdmin, getCurrentRole } from "@/lib/roles";
 import { getAdmins } from "@/lib/adminGaming";
+import { getAllPlayers } from "@/lib/players";
 import { AdminRowActions, AddAdminForm } from "@/components/AdminManageActions";
 import { Icon } from "@/components/Icon";
 
@@ -9,7 +10,7 @@ export const metadata = { title: "Admins · Admin" };
 
 export default async function AdminAdminsPage() {
   await requireSuperAdmin();
-  const [admins, me] = await Promise.all([getAdmins(), getCurrentRole()]);
+  const [admins, me, players] = await Promise.all([getAdmins(), getCurrentRole(), getAllPlayers()]);
   const superCount = admins.filter((a) => a.isSuper).length;
 
   return (
@@ -27,7 +28,7 @@ export default async function AdminAdminsPage() {
       </div>
 
       <div className="container-content space-y-6 py-8">
-        <AddAdminForm />
+        <AddAdminForm players={players} />
 
         <div className="card overflow-hidden p-0">
           <div className="border-b border-white/10 px-5 py-4">

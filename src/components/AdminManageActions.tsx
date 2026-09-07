@@ -2,8 +2,9 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { setAdminRole, addAdminByUsername } from "@/app/admin/admins/actions";
+import { setAdminRole } from "@/app/admin/admins/actions";
 import { Icon } from "@/components/Icon";
+import { PlayerPicker, type PickPlayer } from "@/components/PlayerPicker";
 
 // Row actions for an existing admin (super-admin only page). `self` disables
 // actions on your own account (the server also blocks self-changes).
@@ -42,10 +43,10 @@ export function AdminRowActions({ adminId, isSuper, self }: { adminId: string; i
   );
 }
 
-// "Add admin by username" form.
-export function AddAdminForm() {
+// "Add admin" — pick any user from the searchable player dropdown.
+export function AddAdminForm({ players }: { players: PickPlayer[] }) {
   const router = useRouter();
-  const [username, setUsername] = useState("");
+  const [userId, setUserId] = useState("");
   const [makeSuper, setMakeSuper] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -53,15 +54,16 @@ export function AddAdminForm() {
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (!userId) { setError("Choose a player first."); return; }
     setPending(true);
     setError(null);
     setOk(null);
-    const res = await addAdminByUsername({ username, makeSuper });
+    const res = await setAdminRole({ targetId: userId, makeAdmin: true, makeSuper });
     setPending(false);
     if (res.error) setError(res.error);
     else {
-      setOk(`@${username.trim().replace(/^@/, "")} is now an admin`);
-      setUsername("");
+      setOk(makeSuper ? "Player is now a super admin" : "Player is now an admin");
+      setUserId("");
       setMakeSuper(false);
       router.refresh();
     }
@@ -70,16 +72,10 @@ export function AddAdminForm() {
   return (
     <form onSubmit={onSubmit} className="card p-5">
       <h2 className="mb-1 font-display text-sm font-semibold uppercase tracking-[0.12em] text-white">Add an Admin</h2>
-      <p className="mb-4 text-xs text-slate-400">Promote an existing user to admin by their username. Assign them to specific tournaments from each tournament&apos;s page.</p>
+      <p className="mb-4 text-xs text-slate-400">Pick any G2X player to promote. Assign them to specific tournaments from each tournament&apos;s page.</p>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-        <div className="relative flex-1">
-          <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-500">@</span>
-          <input
-            value={username}
-            onChange={(e) => setUsername(e.target.value)}
-            placeholder="username"
-            className="w-full rounded-lg border border-white/10 bg-navy px-3 py-2.5 pl-7 text-sm text-white outline-none focus:border-brand"
-          />
+        <div className="flex-1">
+          <PlayerPicker players={players} onChange={setUserId} placeholder="Search and choose a player…" />
         </div>
         <label className="flex items-center gap-2 text-sm text-slate-300">
           <input type="checkbox" checked={makeSuper} onChange={(e) => setMakeSuper(e.target.checked)} className="h-4 w-4 accent-brand" />

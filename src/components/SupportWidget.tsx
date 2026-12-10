@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { Icon } from "@/components/Icon";
 import {
@@ -31,7 +32,18 @@ function renderBody(text: string) {
   return parts;
 }
 
+function ChatIcon({ size = 26 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+    </svg>
+  );
+}
+
 export function SupportWidget({ userId }: { userId: string }) {
+  const pathname = usePathname();
+  const hasMobileBottomNav =
+    pathname?.endsWith("/hub") || pathname?.endsWith("/claim") || pathname?.startsWith("/admin");
   const [open, setOpen] = useState(false);
   const [chatId, setChatId] = useState<string | null>(null);
   const [status, setStatus] = useState<"bot" | "waiting_human" | "live" | "closed">("bot");
@@ -151,38 +163,64 @@ export function SupportWidget({ userId }: { userId: string }) {
 
   return (
     <>
-      {/* Launcher bubble */}
+      {/* Launcher — mobile: right-edge tab (clears bottom nav); desktop: FAB */}
       {!open && (
-        <button
-          onClick={() => setOpen(true)}
-          aria-label="Open support chat"
-          className="fixed bottom-5 right-5 z-[90] flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-b from-brand to-[#1741B6] text-white shadow-card ring-1 ring-white/15 transition hover:scale-105"
-        >
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-          </svg>
-        </button>
+        <>
+          <button
+            type="button"
+            onClick={() => setOpen(true)}
+            aria-label="Open support chat"
+            className="fixed right-0 top-[52%] z-[90] flex -translate-y-1/2 flex-col items-center gap-1 rounded-l-2xl border border-r-0 border-white/15 bg-gradient-to-b from-brand to-[#1741B6] py-3 pl-2 pr-2.5 text-white shadow-card transition active:scale-[0.98] lg:hidden"
+          >
+            <ChatIcon size={20} />
+            <span className="text-[9px] font-bold uppercase tracking-wide [writing-mode:vertical-rl] rotate-180">
+              Help
+            </span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setOpen(true)}
+            aria-label="Open support chat"
+            className="fixed bottom-5 right-5 z-[90] hidden h-14 w-14 items-center justify-center rounded-full bg-gradient-to-b from-brand to-[#1741B6] text-white shadow-card ring-1 ring-white/15 transition hover:scale-105 lg:flex"
+          >
+            <ChatIcon />
+          </button>
+        </>
       )}
 
-      {/* Chat panel */}
+      {/* Chat panel — full-height drawer on mobile */}
       {open && (
-        <div className="fixed bottom-0 right-0 z-[95] flex h-[85vh] w-full flex-col overflow-hidden border border-white/10 bg-card shadow-card sm:bottom-5 sm:right-5 sm:h-[560px] sm:w-[380px] sm:rounded-2xl">
+        <>
+          <button
+            type="button"
+            aria-label="Close support chat"
+            className="fixed inset-0 z-[94] bg-black/50 lg:hidden"
+            onClick={() => setOpen(false)}
+          />
+          <div
+            className={`fixed z-[95] flex w-full flex-col overflow-hidden border border-white/10 bg-card shadow-card lg:bottom-5 lg:right-5 lg:h-[560px] lg:w-[380px] lg:rounded-2xl ${
+              hasMobileBottomNav
+                ? "inset-x-0 bottom-0 top-[10vh] rounded-t-2xl"
+                : "inset-x-0 bottom-0 h-[min(88dvh,100%)] rounded-t-2xl lg:inset-auto lg:h-[560px] lg:rounded-2xl"
+            }`}
+          >
           {/* Header */}
-          <div className="flex items-center justify-between border-b border-white/10 bg-navy px-4 py-3">
-            <div className="flex items-center gap-2.5">
-              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-brand/20 text-brand-light">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-                </svg>
-              </span>
-              <div>
-                <p className="text-sm font-semibold text-white">G2X Support</p>
-                <p className="text-[11px] text-white/50">{statusLabel}</p>
+          <div className="border-b border-white/10 bg-navy px-4 pb-3 pt-2">
+            <div className="mx-auto mb-2 h-1 w-10 rounded-full bg-white/25 lg:hidden" aria-hidden />
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex min-w-0 items-center gap-2.5">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand/20 text-brand-light">
+                  <ChatIcon size={18} />
+                </span>
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold text-white">G2X Support</p>
+                  <p className="truncate text-[11px] text-white/50">{statusLabel}</p>
+                </div>
               </div>
+              <button type="button" onClick={() => setOpen(false)} aria-label="Minimize" className="shrink-0 text-white/50 hover:text-white">
+                <Icon name="close" size={20} />
+              </button>
             </div>
-            <button onClick={() => setOpen(false)} aria-label="Minimize" className="text-white/50 hover:text-white">
-              <Icon name="close" size={20} />
-            </button>
           </div>
 
           {/* Messages */}
@@ -252,7 +290,7 @@ export function SupportWidget({ userId }: { userId: string }) {
 
           {/* Composer */}
           {status !== "closed" && (
-            <div className="flex items-center gap-2 border-t border-white/10 bg-card p-2.5">
+            <div className="flex items-center gap-2 border-t border-white/10 bg-card p-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] lg:pb-2.5">
               <input ref={fileRef} type="file" accept="image/*" onChange={onPhoto} className="hidden" />
               <button
                 onClick={() => fileRef.current?.click()}
@@ -282,6 +320,7 @@ export function SupportWidget({ userId }: { userId: string }) {
             </div>
           )}
         </div>
+        </>
       )}
     </>
   );

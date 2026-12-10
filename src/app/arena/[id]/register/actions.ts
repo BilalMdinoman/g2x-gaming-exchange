@@ -57,7 +57,15 @@ export async function registerForTournament(formData: FormData): Promise<void> {
     .eq("tournament_id", tournamentId)
     .eq("player_id", user.id)
     .maybeSingle();
-  if (existing) redirect(`/arena/${slug}`);
+  if (existing) {
+    const { data: reg } = await supabase
+      .from("tournament_registrations")
+      .select("status")
+      .eq("id", existing.id)
+      .maybeSingle();
+    if (reg?.status === "confirmed") redirect(`/arena/${slug}/hub`);
+    redirect(`/arena/${slug}`);
+  }
 
   // Simultaneous-participation rule (spec §7).
   if (!tournament.allow_simultaneous) {
@@ -100,5 +108,8 @@ export async function registerForTournament(formData: FormData): Promise<void> {
   if (error) fail(error.message);
 
   revalidatePath(`/arena/${slug}`);
+  revalidatePath(`/arena/${slug}/hub`);
+  // Free tournaments confirm instantly → send players straight into the private hub.
+  if (!isPaid) redirect(`/arena/${slug}/hub`);
   redirect(`/arena/${slug}`);
 }

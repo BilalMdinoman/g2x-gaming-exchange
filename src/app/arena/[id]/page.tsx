@@ -203,17 +203,28 @@ export default async function TournamentPage({
       Registration disabled in preview
     </button>
   ) : myReg ? (
-    <div
-      className={`flex w-full items-center justify-center gap-2 rounded-lg border px-3 py-2.5 text-sm font-semibold ${
-        myReg.status === "confirmed"
-          ? "border-success/30 bg-success/10 text-[#4ade80]"
-          : myReg.status === "rejected"
-          ? "border-danger/30 bg-danger/10 text-[#f87171]"
-          : "border-pending/30 bg-pending/10 text-pending"
-      }`}
-    >
-      <Icon name={myReg.status === "confirmed" ? "check" : myReg.status === "rejected" ? "close" : "clock"} size={15} />
-      {myReg.status === "confirmed" ? "You're Registered" : myReg.status === "rejected" ? "Not Approved" : "Pending Review"}
+    <div className="space-y-2">
+      <div
+        className={`flex w-full items-center justify-center gap-2 rounded-lg border px-3 py-2.5 text-sm font-semibold ${
+          myReg.status === "confirmed"
+            ? "border-success/30 bg-success/10 text-[#4ade80]"
+            : myReg.status === "rejected"
+            ? "border-danger/30 bg-danger/10 text-[#f87171]"
+            : "border-pending/30 bg-pending/10 text-pending"
+        }`}
+      >
+        <Icon name={myReg.status === "confirmed" ? "check" : myReg.status === "rejected" ? "close" : "clock"} size={15} />
+        {myReg.status === "confirmed" ? "You're Registered" : myReg.status === "rejected" ? "Not Approved" : "Pending Review"}
+      </div>
+      {myReg.status === "confirmed" ? (
+        <Link href={`/arena/${slug}/hub`} className="btn-primary w-full justify-center gap-2">
+          Open Tournament Hub <Icon name="arrow-right" size={15} />
+        </Link>
+      ) : myReg.status === "pending" ? (
+        <p className="text-center text-xs leading-relaxed text-slate-400">
+          Private hub (fixtures, standings, results) unlocks after an admin confirms your registration.
+        </p>
+      ) : null}
     </div>
   ) : !user ? (
     <Link href={`/login?redirect=/arena/${slug}`} className="btn-primary w-full justify-center gap-2">
@@ -254,6 +265,19 @@ export default async function TournamentPage({
         <span className="mx-1.5">›</span>
         <span className="text-slate-300">{t.name}</span>
       </div>
+
+      {!isPreview && myReg?.status === "confirmed" && (
+        <div className="container-content pb-2">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-brand/30 bg-brand/10 px-4 py-3">
+            <p className="text-sm text-white">
+              You are in <strong>{t.name}</strong>. Open the private hub for fixtures, standings, and match results.
+            </p>
+            <Link href={`/arena/${slug}/hub`} className="btn-primary shrink-0 px-4 py-2 text-sm">
+              Tournament Hub
+            </Link>
+          </div>
+        </div>
+      )}
 
       {/* ================= HERO ================= */}
       <section className="container-content py-4">

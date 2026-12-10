@@ -50,8 +50,9 @@ export default async function RegisterPage({
   // Must be authenticated to register (spec §5).
   if (!user) redirect(`/login?redirect=/arena/${slug}/register`);
 
-  // Already registered → send them to the tournament page (spec §32 dedupe).
+  // Already registered → hub if confirmed, otherwise public tournament page.
   const myReg = await getMyRegistration(t.id);
+  if (myReg?.status === "confirmed") redirect(`/arena/${slug}/hub`);
   if (myReg) redirect(`/arena/${slug}`);
 
   const st = effectiveStatus(t);

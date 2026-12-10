@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>G2X S10 — Private Tournament Hub</title>
+  <style>
+    :root {
+      --navy: #0b1220;
+      --card: #121a2e;
+      --brand: #2563eb;
+      --brand-light: #60a5fa;
+      --success: #22c55e;
+      --pending: #f59e0b;
+      --danger: #ef4444;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: linear-gradient(180deg, #070b14 0%, var(--navy) 40%, #0f172a 100%);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    .wrap { max-width: 1060px; margin: 0 auto; padding: 2rem 1.25rem 3rem; }
+    .hero {
+      border-radius: 20px;
+      padding: 2rem 1.75rem;
+      background: linear-gradient(135deg, rgba(37,99,235,.35), rgba(15,23,42,.9));
+      border: 1px solid rgba(96,165,250,.25);
+      box-shadow: 0 20px 60px rgba(0,0,0,.35);
+    }
+    .hero h1 { margin: 0 0 .5rem; font-size: clamp(1.6rem, 4vw, 2.35rem); }
+    .hero p { margin: 0; color: var(--muted); max-width: 52ch; }
+    .badge { display: inline-block; margin-bottom: .75rem; padding: .25rem .65rem; border-radius: 999px; font-size: .75rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; background: rgba(34,197,94,.15); color: #86efac; border: 1px solid rgba(34,197,94,.35); }
+    .grid { display: grid; gap: 1rem; margin-top: 1.5rem; }
+    @media (min-width: 800px) { .grid-2 { grid-template-columns: 1fr 1fr; } }
+    .card {
+      background: var(--card);
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: 16px;
+      padding: 1.25rem 1.35rem;
+    }
+    .card h2 { margin: 0 0 .75rem; font-size: 1.05rem; color: #fff; }
+    .flow {
+      display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: 1rem 0;
+    }
+    .step {
+      background: rgba(37,99,235,.12);
+      border: 1px solid rgba(96,165,250,.3);
+      border-radius: 12px;
+      padding: .55rem .75rem;
+      font-size: .85rem;
+      font-weight: 600;
+    }
+    .arrow { color: var(--brand-light); font-weight: 700; }
+    .diagram {
+      display: grid; gap: .75rem; margin-top: .5rem;
+    }
+    .row { display: flex; flex-wrap: wrap; gap: .6rem; align-items: stretch; }
+    .box {
+      flex: 1 1 140px;
+      min-width: 130px;
+      padding: .85rem;
+      border-radius: 12px;
+      border: 1px dashed rgba(148,163,184,.35);
+      background: rgba(15,23,42,.55);
+      font-size: .82rem;
+    }
+    .box strong { display: block; margin-bottom: .35rem; color: #fff; }
+    .box.hub { border-style: solid; border-color: rgba(34,197,94,.55); background: rgba(34,197,94,.08); }
+    .status { display: inline-block; padding: .15rem .5rem; border-radius: 6px; font-size: .72rem; font-weight: 700; text-transform: uppercase; }
+    .ok { background: rgba(34,197,94,.2); color: #86efac; }
+    .wait { background: rgba(245,158,11,.2); color: #fcd34d; }
+    .no { background: rgba(239,68,68,.2); color: #fca5a5; }
+    table { width: 100%; border-collapse: collapse; font-size: .88rem; }
+    th, td { text-align: left; padding: .6rem .5rem; border-bottom: 1px solid rgba(255,255,255,.06); vertical-align: top; }
+    th { color: var(--muted); font-weight: 600; font-size: .75rem; text-transform: uppercase; letter-spacing: .04em; }
+    code { background: rgba(0,0,0,.35); padding: .1rem .35rem; border-radius: 6px; font-size: .85em; color: #bfdbfe; }
+    .fix { border-left: 4px solid var(--success); padding-left: .9rem; margin-top: .5rem; }
+    footer { margin-top: 2rem; color: var(--muted); font-size: .8rem; text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero">
+      <span class="badge">Built &amp; working</span>
+      <h1>G2X S10 — Private Tournament Hub</h1>
+      <p>
+        The private side (fixtures, standings, results, chat) <strong>is already built</strong>.
+        It lives at <code>/arena/g2x-s10/hub</code>. The problem was mostly <strong>how to enter</strong> and <strong>who is allowed in</strong>.
+      </p>
+    </header>
+
+    <motion-simulation class="grid grid-2" style="display:grid; gap:1rem; margin-top:1.5rem;">
+      <section class="card">
+        <h2>Two different pages</h2>
+        <div class="diagram">
+          <div class="row">
+            <div class="box">
+              <strong>Public tournament page</strong>
+              Marketing info, rules, join button.<br />
+              URL: <code>/arena/g2x-s10</code>
+            </div>
+            <div class="box hub">
+              <strong>Private Tournament Hub</strong>
+              Rankings, fixtures, submit results, chat.<br />
+              URL: <code>/arena/g2x-s10/hub</code>
+            </div>
+          </div>
+        </div>
+        <p style="margin:.75rem 0 0; font-size:.9rem; color:var(--muted);">
+          You built the hub (full-screen <em>TournamentHub</em> UI). Members were registering, but the app did not clearly send them to the hub link.
+        </p>
+      </section>
+
+      <section class="card">
+        <h2>Who can open the hub?</h2>
+        <table>
+          <thead>
+            <tr><th>Registration status</th><th>Hub access</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="status ok">confirmed</span></td>
+              <td>Yes — full private hub</td>
+            </tr>
+            <tr>
+              <td><span class="status wait">pending</span></td>
+              <td>No — waits for admin approval (paid entry)</td>
+            </tr>
+            <tr>
+              <td><span class="status no">rejected</span> / not registered</td>
+              <td>No — stays on public page</td>
+            </tr>
+          </tbody>
+        </table>
+        <p style="margin:.75rem 0 0; font-size:.9rem; color:var(--muted);">
+          <strong>G2X S10</strong> is free (₦0 fee), so new sign-ups should become <span class="status ok">confirmed</span> immediately after register.
+        </p>
+      </section>
+    </motion-simulation>
+
+    <section class="card" style="margin-top:1rem;">
+      <h2>Member journey (what should happen)</h2>
+      <div class="flow">
+        <span class="step">1. Log in</span>
+        <span class="arrow">→</span>
+        <span class="step">2. Join G2X S10</span>
+        <span class="arrow">→</span>
+        <span class="step">3. Status = confirmed</span>
+        <span class="arrow">→</span>
+        <span class="step">4. Open Tournament Hub</span>
+      </div>
+      <p style="margin:0; font-size:.92rem;">
+        Inside the hub you get tabs like <strong>Overview</strong>, <strong>Standings</strong>, <strong>Fixtures</strong>, <strong>Results</strong>, and tools to report match scores.
+      </p>
+    </section>
+
+    <section class="card" style="margin-top:1rem;">
+      <h2>Why it felt broken before</h2>
+      <ul style="margin:.25rem 0 0 1.1rem; padding:0; color:var(--muted); font-size:.92rem;">
+        <li><strong style="color:#fff;">Missing button:</strong> After register, the page only said “You’re Registered” but did not link to <code>/hub</code>.</li>
+        <li><strong style="color:#fff;">Strict gate:</strong> Hub code redirects you away unless status is <code>confirmed</code>.</li>
+        <li><strong style="color:#fff;">Paid tournaments:</strong> Stay <code>pending</code> until admin approves in Admin → Tournament → Registrations.</li>
+      </ul>
+      <div class="fix">
+        <strong style="color:#86efac;">Fix applied in code</strong>
+        <p style="margin:.35rem 0 0; font-size:.9rem; color:var(--muted);">
+          “Open Tournament Hub” buttons on the tournament page, auto-redirect to hub after free registration, and dashboard links straight to the hub when confirmed.
+        </p>
+      </div>
+    </section>
+
+    <section class="card" style="margin-top:1rem;">
+      <h2>Admin checklist (if a member still cannot enter)</h2>
+      <ol style="margin:.25rem 0 0 1.1rem; color:var(--muted); font-size:.92rem;">
+        <li>Admin panel → tournament → find the player → set registration to <strong>Confirmed</strong>.</li>
+        <li>Make sure fixtures / standings exist (admin publishing schedule).</li>
+        <li>Member opens <code>https://g2x-gaming-exchang.netlify.app/arena/g2x-s10/hub</code> while logged in.</li>
+      </ol>
+    </section>
+
+    <footer>G2X — visual explainer generated for Bilal · Tournament slug: g2x-s10</footer>
+  </div>
+</body>
+</html>

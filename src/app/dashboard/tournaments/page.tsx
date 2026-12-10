@@ -52,7 +52,11 @@ export default async function MyTournamentsPage() {
                 r.tournament ? (
                   <Link
                     key={i}
-                    href={`/arena/${r.tournament.slug ?? r.tournament.id}`}
+                    href={
+                      r.reg_status === "confirmed"
+                        ? `/arena/${r.tournament.slug ?? r.tournament.id}/hub`
+                        : `/arena/${r.tournament.slug ?? r.tournament.id}`
+                    }
                     className="flex items-center gap-3 rounded-xl border border-white/10 bg-navy/40 px-4 py-3 transition hover:border-brand/40"
                   >
                     <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand/15 text-brand-light">
@@ -62,8 +66,15 @@ export default async function MyTournamentsPage() {
                       <p className="truncate text-sm font-semibold text-white">{r.tournament.name}</p>
                       <p className="text-xs text-slate-500">{gameLabel(r.tournament.game_slug)}</p>
                     </div>
-                    <span className={regBadge(r.reg_status)}>
-                      {r.reg_status === "pending" ? "Pending" : r.reg_status}
+                    <span className="flex shrink-0 flex-col items-end gap-1">
+                      <span className={regBadge(r.reg_status)}>
+                        {r.reg_status === "pending" ? "Pending" : r.reg_status}
+                      </span>
+                      {r.reg_status === "confirmed" && (
+                        <span className="text-[10px] font-semibold uppercase tracking-wide text-brand-light">
+                          Open hub →
+                        </span>
+                      )}
                     </span>
                   </Link>
                 ) : null,

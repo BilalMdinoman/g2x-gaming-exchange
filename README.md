@@ -91,6 +91,14 @@ Open [http://localhost:3000](http://localhost:3000).
 
 > **Note:** Auth middleware only runs on protected routes (dashboard, admin, checkout, etc.) so public pages stay fast on Netlify Edge and avoid timeouts.
 
+### Supabase must be reachable
+
+G2X depends on a live Supabase project. In [Supabase Dashboard](https://supabase.com/dashboard), confirm the project is **active** (not paused or deleted) and that **Project URL** + **anon/public key** match the Netlify environment variables. If the project was recreated, run the SQL in `supabase/migrations/` on the new database, then update Netlify env and redeploy.
+
+### Supabase must be reachable
+
+G2X depends on a live Supabase project. In [Supabase Dashboard](https://supabase.com/dashboard), confirm the project is **active** (not paused or deleted) and that **Project URL** + **anon/public key** match the Netlify environment variables. If the project was recreated, run the SQL in `supabase/migrations/` on the new database, then update Netlify env and redeploy.
+
 ## Project layout
 
 ```

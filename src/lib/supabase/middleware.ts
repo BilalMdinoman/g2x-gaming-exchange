@@ -50,11 +50,19 @@ export async function updateSession(request: NextRequest) {
 
   let user: { id: string } | null = null;
   try {
-    const { data } = await supabase.auth.getUser();
+    const { data, error } = await supabase.auth.getUser();
+    if (error) throw error;
     user = data.user;
   } catch {
+    // Drop broken session cookies so a dead Supabase host cannot crash every request.
+    const cleared = NextResponse.next({ request });
+    request.cookies.getAll().forEach((cookie) => {
+      if (cookie.name.startsWith("sb-")) {
+        cleared.cookies.set(cookie.name, "", { maxAge: 0, path: "/" });
+      }
+    });
     if (needsAuth) return redirectToLogin(request, path);
-    return supabaseResponse;
+    return cleared;
   }
 
   const onCreate = path === "/create-gaming-profile";

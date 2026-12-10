@@ -25,6 +25,8 @@ next-env.d.ts
 
 # netlify local state
 .netlify
+_netlify-*.json
+_netlify-*.json
 
 # downloads / temp
 swc-*.tgz

@@ -18,11 +18,18 @@ export async function signIn(
     return { error: "Please enter your email and password." };
   }
 
-  const supabase = await createClient();
-  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  try {
+    const supabase = await createClient();
+    const { error } = await supabase.auth.signInWithPassword({ email, password });
 
-  if (error) {
-    return { error: humanError(error.message) };
+    if (error) {
+      return { error: humanError(error.message) };
+    }
+  } catch {
+    return {
+      error:
+        "G2X could not reach the login service. If this keeps happening, the Supabase project may be paused or misconfigured.",
+    };
   }
 
   revalidatePath("/", "layout");
@@ -44,19 +51,27 @@ export async function signUp(
     return { error: "Password must be at least 6 characters." };
   }
 
-  const supabase = await createClient();
-  const { data, error } = await supabase.auth.signUp({
-    email,
-    password,
-    options: { data: { display_name: displayName } },
-  });
-
-  if (error) {
-    return { error: humanError(error.message) };
+  let session: { user: { id: string } } | null = null;
+  try {
+    const supabase = await createClient();
+    const result = await supabase.auth.signUp({
+      email,
+      password,
+      options: { data: { display_name: displayName } },
+    });
+    session = result.data.session;
+    if (result.error) {
+      return { error: humanError(result.error.message) };
+    }
+  } catch {
+    return {
+      error:
+        "G2X could not reach the account service. If this keeps happening, the Supabase project may be paused or misconfigured.",
+    };
   }
 
   // If email confirmation is OFF, a session exists now → go to dashboard.
-  if (data.session) {
+  if (session) {
     revalidatePath("/", "layout");
     redirect("/dashboard");
   }
@@ -69,8 +84,12 @@ export async function signUp(
 }
 
 export async function signOut() {
-  const supabase = await createClient();
-  await supabase.auth.signOut();
+  try {
+    const supabase = await createClient();
+    await supabase.auth.signOut();
+  } catch {
+    // Still send the user home if Supabase is unreachable.
+  }
   revalidatePath("/", "layout");
   redirect("/");
 }

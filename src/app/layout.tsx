@@ -80,22 +80,28 @@ export default async function RootLayout({
   let unreadCount = 0;
 
   if (getSupabasePublicEnv()) {
-    const supabase = await createClient();
-    const {
-      data: { user: authedUser },
-    } = await supabase.auth.getUser();
-    user = authedUser;
+    try {
+      const supabase = await createClient();
+      const {
+        data: { user: authedUser },
+        error: userError,
+      } = await supabase.auth.getUser();
+      if (userError) throw userError;
+      user = authedUser;
 
-    if (user) {
-      const { data: profile } = await supabase
-        .from("profiles")
-        .select("role, avatar_url, display_name")
-        .eq("id", user.id)
-        .maybeSingle();
-      isAdmin = profile?.role === "admin";
-      avatarUrl = profile?.avatar_url ?? null;
-      profileName = profile?.display_name ?? null;
-      unreadCount = await getUnreadCount();
+      if (user) {
+        const { data: profile } = await supabase
+          .from("profiles")
+          .select("role, avatar_url, display_name")
+          .eq("id", user.id)
+          .maybeSingle();
+        isAdmin = profile?.role === "admin";
+        avatarUrl = profile?.avatar_url ?? null;
+        profileName = profile?.display_name ?? null;
+        unreadCount = await getUnreadCount();
+      }
+    } catch {
+      // Stale cookies or Supabase unreachable — render logged-out instead of 500.
     }
   }
 

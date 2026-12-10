@@ -2,7 +2,6 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { Navbar } from "@/components/Navbar";
 import { ConditionalFooter } from "@/components/ConditionalFooter";
-import { SupportWidget } from "@/components/SupportWidget";
 import { NotificationPrompt } from "@/components/NotificationPrompt";
 import { PresenceHeartbeat } from "@/components/PresenceHeartbeat";
 import { createClient } from "@/lib/supabase/server";
@@ -127,7 +126,6 @@ export default async function RootLayout({
         />
         <main className="min-w-0 flex-1">{children}</main>
         <ConditionalFooter />
-        {user && <SupportWidget userId={user.id} />}
         {user && <PresenceHeartbeat />}
         <NotificationPrompt />
       </body>

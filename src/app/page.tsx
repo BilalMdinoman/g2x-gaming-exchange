@@ -10,6 +10,9 @@ import { ListingCard } from "@/components/ListingCard";
 import { TournamentCard, gameLabel } from "@/components/TournamentCard";
 import { Icon, type IconName } from "@/components/Icon";
 import { Reveal } from "@/components/Reveal";
+import { SupportWidget } from "@/components/SupportWidget";
+import { createClient } from "@/lib/supabase/server";
+import { getSupabasePublicEnv } from "@/lib/supabase/env";
 
 export const dynamic = "force-dynamic";
 
@@ -52,10 +55,22 @@ const STEPS = [
 
 export default async function HomePage() {
   const settings = await getHomepageSettings();
-  const [featured, upcoming, featuredPlayers] = await Promise.all([
+  const [featured, upcoming, featuredPlayers, homeUser] = await Promise.all([
     getFeaturedListings(),
     getTournaments({ status: ["UPCOMING", "REGISTRATION_OPEN", "REGISTRATION_CLOSED", "LIVE"], limit: 6 }),
     getActiveFeaturedPlayers(3),
+  (async () => {
+      if (!getSupabasePublicEnv()) return null;
+      try {
+        const supabase = await createClient();
+        const {
+          data: { user },
+        } = await supabase.auth.getUser();
+        return user;
+      } catch {
+        return null;
+      }
+    })(),
   ]);
 
   return (
@@ -352,6 +367,8 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
+
+      {homeUser && <SupportWidget userId={homeUser.id} />}
     </>
   );
 }

@@ -72,7 +72,7 @@ export default async function MyTournamentsPage() {
                       </span>
                       {r.reg_status === "confirmed" && (
                         <span className="text-[10px] font-semibold uppercase tracking-wide text-brand-light">
-                          Open hub →
+                          Tournament →
                         </span>
                       )}
                     </span>

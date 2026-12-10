@@ -218,11 +218,11 @@ export default async function TournamentPage({
       </div>
       {myReg.status === "confirmed" ? (
         <Link href={`/arena/${slug}/hub`} className="btn-primary w-full justify-center gap-2">
-          Open Tournament Hub <Icon name="arrow-right" size={15} />
+          Tournament <Icon name="arrow-right" size={15} />
         </Link>
       ) : myReg.status === "pending" ? (
         <p className="text-center text-xs leading-relaxed text-slate-400">
-          Private hub (fixtures, standings, results) unlocks after an admin confirms your registration.
+          Tournament (fixtures, standings, results) unlocks after an admin confirms your registration.
         </p>
       ) : null}
     </div>
@@ -270,10 +270,10 @@ export default async function TournamentPage({
         <div className="container-content pb-2">
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-brand/30 bg-brand/10 px-4 py-3">
             <p className="text-sm text-white">
-              You are in <strong>{t.name}</strong>. Open the private hub for fixtures, standings, and match results.
+              You are in <strong>{t.name}</strong>. Open Tournament for fixtures, standings, and match results.
             </p>
             <Link href={`/arena/${slug}/hub`} className="btn-primary shrink-0 px-4 py-2 text-sm">
-              Tournament Hub
+              Tournament
             </Link>
           </div>
         </div>

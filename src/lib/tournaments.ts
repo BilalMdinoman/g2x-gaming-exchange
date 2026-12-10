@@ -327,6 +327,27 @@ export type MyTournamentRow = {
   tournament: { id: string; slug: string | null; name: string; game_slug: string | null; status: string } | null;
 };
 
+/** Hub URL for the player's best active confirmed tournament (for nav). */
+export async function getMyActiveTournamentHubPath(): Promise<string | null> {
+  const rows = await getMyTournaments();
+  const confirmed = rows.filter((r) => r.reg_status === "confirmed" && r.tournament);
+  if (!confirmed.length) return null;
+
+  const priority = (status: string) => {
+    const s = status.toUpperCase();
+    if (s === "LIVE" || s === "ONGOING") return 0;
+    if (s === "REGISTRATION_OPEN" || s === "REGISTRATION_CLOSING_SOON") return 1;
+    if (s === "UPCOMING") return 2;
+    return 3;
+  };
+
+  confirmed.sort(
+    (a, b) => priority(a.tournament!.status) - priority(b.tournament!.status)
+  );
+  const t = confirmed[0].tournament!;
+  return `/arena/${t.slug ?? t.id}/hub`;
+}
+
 export async function getMyTournaments(): Promise<MyTournamentRow[]> {
   const supabase = await createClient();
   const {

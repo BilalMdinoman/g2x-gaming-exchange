@@ -1,12 +1,16 @@
 // Demo data for the private Tournament Hub (participants-only dashboard).
 // Real data gets wired in later — this drives the exact UI from the design.
 
-export type HubTeam = { name: string; club: string };
+export type HubTeam = { name: string; club: string; playerId?: string; avatarUrl?: string | null };
 export type HubFixture = {
   home: string;
   homeClub: string;
   away: string;
   awayClub: string;
+  homePlayerId?: string;
+  awayPlayerId?: string;
+  homeAvatarUrl?: string | null;
+  awayAvatarUrl?: string | null;
   homeScore: number | null;
   awayScore: number | null;
   status: "completed" | "scheduled";
@@ -16,6 +20,8 @@ export type HubFixture = {
 export type HubStanding = {
   pos: number;
   player: string;
+  playerId?: string;
+  avatarUrl?: string | null;
   p: number;
   w: number;
   d: number;
@@ -32,6 +38,10 @@ export type HubResult = {
   homeClub: string;
   away: string;
   awayClub: string;
+  homePlayerId?: string;
+  awayPlayerId?: string;
+  homeAvatarUrl?: string | null;
+  awayAvatarUrl?: string | null;
   homeScore: number | null;
   awayScore: number | null;
   date: string;

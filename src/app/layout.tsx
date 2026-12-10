@@ -8,6 +8,7 @@ import { PresenceHeartbeat } from "@/components/PresenceHeartbeat";
 import { createClient } from "@/lib/supabase/server";
 import { getSupabasePublicEnv } from "@/lib/supabase/env";
 import { getUnreadCount } from "@/lib/notifications";
+import { getMyActiveTournamentHubPath } from "@/lib/tournaments";
 
 const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL || "https://g2x-gaming-exchang.netlify.app";
@@ -78,6 +79,7 @@ export default async function RootLayout({
   let avatarUrl: string | null = null;
   let profileName: string | null = null;
   let unreadCount = 0;
+  let tournamentHubHref: string | null = null;
 
   if (getSupabasePublicEnv()) {
     try {
@@ -99,6 +101,7 @@ export default async function RootLayout({
         avatarUrl = profile?.avatar_url ?? null;
         profileName = profile?.display_name ?? null;
         unreadCount = await getUnreadCount();
+        tournamentHubHref = await getMyActiveTournamentHubPath().catch(() => null);
       }
     } catch {
       // Stale cookies or Supabase unreachable — render logged-out instead of 500.
@@ -120,6 +123,7 @@ export default async function RootLayout({
           avatarUrl={avatarUrl}
           unreadCount={unreadCount}
           userId={user?.id ?? null}
+          tournamentHubHref={tournamentHubHref}
         />
         <main className="min-w-0 flex-1">{children}</main>
         <ConditionalFooter />

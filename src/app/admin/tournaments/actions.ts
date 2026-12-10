@@ -340,7 +340,7 @@ export async function confirmRegistration(formData: FormData): Promise<void> {
         p_user: playerId,
         p_type: "gaming",
         p_title: "Registration approved 🎉",
-        p_body: `You're confirmed for ${(tour as any)?.name ?? "the tournament"}. You can now enter the tournament workspace.`,
+        p_body: `You're confirmed for ${(tour as any)?.name ?? "the tournament"}. You can now open Tournament.`,
         p_link: `/arena/${(tour as any)?.slug ?? tournamentId}/hub`,
       });
     }

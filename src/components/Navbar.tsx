@@ -23,6 +23,7 @@ export function Navbar({
   avatarUrl = null,
   unreadCount = 0,
   userId = null,
+  tournamentHubHref = null,
 }: {
   isLoggedIn?: boolean;
   displayName?: string | null;
@@ -30,6 +31,7 @@ export function Navbar({
   avatarUrl?: string | null;
   unreadCount?: number;
   userId?: string | null;
+  tournamentHubHref?: string | null;
 }) {
   const [open, setOpen] = useState(false);
   const [account, setAccount] = useState(false);
@@ -40,6 +42,14 @@ export function Navbar({
   const initial = (displayName ?? "U").charAt(0).toUpperCase();
   const { count: unread, toast, dismissToast } = useLiveNotifications(userId, unreadCount);
   const badge = unread > 9 ? "9+" : String(unread);
+  const desktopNavLinks =
+    isLoggedIn && tournamentHubHref
+      ? [
+          NAV_LINKS[0],
+          { href: tournamentHubHref, label: "Tournament" },
+          ...NAV_LINKS.slice(1),
+        ]
+      : NAV_LINKS;
 
   // Avatar chip — profile photo if set, else the initial.
   const Avatar = ({ size }: { size: string }) => (
@@ -99,7 +109,7 @@ export function Navbar({
 
         {/* Desktop links — animated blue underline on hover / active */}
         <div className="hidden items-center gap-6 md:flex">
-          {NAV_LINKS.map((l) => {
+          {desktopNavLinks.map((l) => {
             const active = isActive(l.href);
             return (
               <Link
@@ -175,6 +185,15 @@ export function Navbar({
                       >
                         <Icon name="gamepad" size={16} className="text-brand-light" /> Dashboard
                       </Link>
+                      {tournamentHubHref && (
+                        <Link
+                          href={tournamentHubHref}
+                          onClick={() => setAccount(false)}
+                          className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-white/80 transition hover:bg-white/5 hover:text-white"
+                        >
+                          <Icon name="trophy" size={16} className="text-brand-light" /> Tournament
+                        </Link>
+                      )}
                       <Link
                         href="/dashboard/notifications"
                         onClick={() => setAccount(false)}
@@ -269,7 +288,7 @@ export function Navbar({
       {open && (
         <div className="border-t border-white/10 bg-navy md:hidden">
           <div className="container-content flex flex-col py-3">
-            {NAV_LINKS.map((l) => {
+            {desktopNavLinks.map((l) => {
               const active = isActive(l.href);
               return (
                 <Link
@@ -315,10 +334,19 @@ export function Navbar({
                   >
                     <Icon name="gamepad" size={18} className="text-brand-light" /> Dashboard
                   </Link>
+                  {tournamentHubHref && (
+                    <Link
+                      href={tournamentHubHref}
+                      onClick={() => setOpen(false)}
+                      className="flex items-center gap-3 border-t border-white/10 px-4 py-3 text-sm font-medium text-white/85 transition hover:bg-white/5"
+                    >
+                      <Icon name="trophy" size={18} className="text-brand-light" /> Tournament
+                    </Link>
+                  )}
                   <Link
                     href="/dashboard/notifications"
                     onClick={() => setOpen(false)}
-                    className="flex items-center gap-3 border-t border-white/10 px-4 py-3 text-sm font-medium text-white/85 transition hover:bg-white/5"
+                    className={`flex items-center gap-3 ${tournamentHubHref ? "" : "border-t border-white/10"} px-4 py-3 text-sm font-medium text-white/85 transition hover:bg-white/5`}
                   >
                     <Icon name="bell" size={18} className="text-brand-light" /> Notifications
                     {unread > 0 && (

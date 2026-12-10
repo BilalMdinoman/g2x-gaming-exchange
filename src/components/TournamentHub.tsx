@@ -8,6 +8,7 @@ import { PhotoUpload } from "./PhotoUpload";
 import type { HubFixture, HubResult, HubStanding } from "@/lib/demoHub";
 import type { HubData } from "@/lib/hubData";
 import { submitMatchResult, type SubmitResultState } from "@/app/arena/[id]/actions";
+import { useLiveNotifications } from "@/lib/useLiveNotifications";
 
 type View = "overview" | "fixtures" | "standings" | "results" | "scorers" | "players" | "chat" | "announcements" | "rules";
 
@@ -43,15 +44,45 @@ const VIEW_TITLE: Record<View, string> = {
 };
 
 /* ---------- small shared pieces ---------- */
-function Avatar({ name, size = 40, ring = false }: { name: string; size?: number; ring?: boolean; tint?: string }) {
-  return (
+function Avatar({
+  name,
+  size = 40,
+  ring = false,
+  playerId,
+  imageUrl,
+}: {
+  name: string;
+  size?: number;
+  ring?: boolean;
+  tint?: string;
+  playerId?: string;
+  imageUrl?: string | null;
+}) {
+  const chip = (
     <span
       className={`flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-brand/20 font-bold text-brand-light ${ring ? "ring-2 ring-brand/60" : "ring-1 ring-white/10"}`}
       style={{ height: size, width: size, fontSize: size / 2.5 }}
     >
-      {(name || "?").charAt(0).toUpperCase()}
+      {imageUrl ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={imageUrl} alt="" className="h-full w-full object-cover" />
+      ) : (
+        (name || "?").charAt(0).toUpperCase()
+      )}
     </span>
   );
+  if (playerId) {
+    return (
+      <Link
+        href={`/players/${playerId}`}
+        className="shrink-0 rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+        onClick={(e) => e.stopPropagation()}
+      >
+        {chip}
+      </Link>
+    );
+  }
+  return chip;
 }
 
 function Panel({ icon, title, action, children, className = "" }: { icon?: IconName; title?: string; action?: React.ReactNode; children: React.ReactNode; className?: string }) {
@@ -81,7 +112,7 @@ function FixtureRow({ f, onOpen }: { f: HubFixture; onOpen?: () => void }) {
     >
       {/* home */}
       <div className="flex min-w-0 flex-1 items-center gap-2">
-        <Avatar name={f.home} size={38} ring={f.mine} />
+        <Avatar name={f.home} size={38} ring={f.mine} playerId={f.homePlayerId} imageUrl={f.homeAvatarUrl} />
         <div className="min-w-0">
           <p className={`truncate text-[13px] font-semibold ${f.mine ? "text-brand-light" : "text-white"}`}>{f.home}</p>
           <p className="truncate text-[11px] text-slate-500">{f.homeClub}</p>
@@ -104,7 +135,7 @@ function FixtureRow({ f, onOpen }: { f: HubFixture; onOpen?: () => void }) {
           <p className="truncate text-[13px] font-semibold text-white">{f.away}</p>
           <p className="truncate text-[11px] text-slate-500">{f.awayClub}</p>
         </div>
-        <Avatar name={f.away} size={38} />
+        <Avatar name={f.away} size={38} playerId={f.awayPlayerId} imageUrl={f.awayAvatarUrl} />
       </div>
     </div>
   );
@@ -134,7 +165,7 @@ function StandingsTable({ rows = [], compact = false }: { rows?: HubStanding[]; 
               <td className="px-2 py-2.5 text-slate-400">{s.pos}</td>
               <td className="px-2 py-2.5">
                 <span className="flex items-center gap-2">
-                  <Avatar name={s.player} size={24} tint={s.mine ? "brand" : "slate"} />
+                  <Avatar name={s.player} size={24} tint={s.mine ? "brand" : "slate"} playerId={s.playerId} imageUrl={s.avatarUrl} />
                   <span className={`font-semibold ${s.mine ? "text-brand-light" : "text-white"}`}>{s.player}</span>
                 </span>
               </td>
@@ -158,7 +189,7 @@ function ResultCard({ r }: { r: HubResult }) {
   return (
     <div className="flex items-center gap-3 rounded-xl border border-white/5 bg-navy/40 p-3">
       <div className="flex flex-1 items-center gap-2.5">
-        <Avatar name={r.home} size={28} />
+        <Avatar name={r.home} size={28} playerId={r.homePlayerId} imageUrl={r.homeAvatarUrl} />
         <p className={`truncate text-sm font-semibold ${r.mine ? "text-brand-light" : "text-white"}`}>{r.home}</p>
       </div>
       <div className="shrink-0 text-center">
@@ -171,14 +202,26 @@ function ResultCard({ r }: { r: HubResult }) {
       </div>
       <div className="flex flex-1 items-center justify-end gap-2.5">
         <p className="truncate text-right text-sm font-semibold text-white">{r.away}</p>
-        <Avatar name={r.away} size={28} tint="slate" />
+        <Avatar name={r.away} size={28} tint="slate" playerId={r.awayPlayerId} imageUrl={r.awayAvatarUrl} />
       </div>
     </div>
   );
 }
 
 /* ================= MAIN ================= */
-export function TournamentHub({ slug = "g2x-kano-cup", data }: { slug?: string; data: HubData }) {
+export function TournamentHub({
+  slug = "g2x-kano-cup",
+  data,
+  userId = null,
+  unreadCount = 0,
+}: {
+  slug?: string;
+  data: HubData;
+  userId?: string | null;
+  unreadCount?: number;
+}) {
+  const { count: unread } = useLiveNotifications(userId, unreadCount);
+  const notifyBadge = unread > 9 ? "9+" : String(unread);
   // Real per-tournament data mapped into the shapes the views already use.
   const HUB = data;
   const { groups: GROUPS, bracket: BRACKET, champion: CHAMPION, fullSchedule: FULL_SCHEDULE, matchdays: MATCHDAYS } = data;
@@ -220,7 +263,7 @@ export function TournamentHub({ slug = "g2x-kano-cup", data }: { slug?: string; 
     <Panel className="border-brand/30 bg-gradient-to-br from-brand/10 to-transparent" title="Next Match" icon="swords" action={<span className="rounded-md bg-white/10 px-2 py-0.5 text-[11px] font-semibold text-slate-300">{HUB.nextMatch.matchday}</span>}>
       <div className="flex items-center justify-between gap-3">
         <div className="flex flex-col items-center gap-2 text-center">
-          <Avatar name={HUB.nextMatch.home.name} size={48} />
+          <Avatar name={HUB.nextMatch.home.name} size={48} playerId={HUB.nextMatch.home.playerId} imageUrl={HUB.nextMatch.home.avatarUrl} />
           <div>
             <p className="text-sm font-bold text-white">{HUB.nextMatch.home.name}</p>
             <p className="text-[11px] text-slate-500">{HUB.nextMatch.home.club}</p>
@@ -232,7 +275,7 @@ export function TournamentHub({ slug = "g2x-kano-cup", data }: { slug?: string; 
           <p className="text-xs font-semibold text-white">{HUB.nextMatch.time}</p>
         </div>
         <div className="flex flex-col items-center gap-2 text-center">
-          <Avatar name={HUB.nextMatch.away.name} size={48} tint="slate" />
+          <Avatar name={HUB.nextMatch.away.name} size={48} tint="slate" playerId={HUB.nextMatch.away.playerId} imageUrl={HUB.nextMatch.away.avatarUrl} />
           <div>
             <p className="text-sm font-bold text-white">{HUB.nextMatch.away.name}</p>
             <p className="text-[11px] text-slate-500">{HUB.nextMatch.away.club}</p>
@@ -651,7 +694,7 @@ export function TournamentHub({ slug = "g2x-kano-cup", data }: { slug?: string; 
         <div className="grid gap-3 sm:grid-cols-2">
           {HUB.players.map((p, i) => (
             <div key={i} className={`flex items-center gap-3 rounded-xl border p-3 ${p.mine ? "border-brand/40 bg-brand/10" : "border-white/10 bg-navy/40"}`}>
-              <Avatar name={p.name} size={40} tint={p.mine ? "brand" : "slate"} />
+              <Avatar name={p.name} size={40} tint={p.mine ? "brand" : "slate"} playerId={p.playerId} imageUrl={p.avatarUrl} />
               <div>
                 <p className={`text-sm font-semibold ${p.mine ? "text-brand-light" : "text-white"}`}>{p.name}</p>
                 <p className="text-xs text-slate-500">{p.club}</p>
@@ -735,12 +778,12 @@ export function TournamentHub({ slug = "g2x-kano-cup", data }: { slug?: string; 
           <p className="text-center text-xs font-semibold uppercase tracking-wide text-slate-500">{t.name} · {nm.matchday}</p>
           <div className="mt-4 flex items-center justify-between">
             <div className="flex flex-col items-center gap-2 text-center">
-              <Avatar name={nm.home.name} size={56} />
+              <Avatar name={nm.home.name} size={56} playerId={nm.home.playerId} imageUrl={nm.home.avatarUrl} />
               <div><p className="text-sm font-bold text-white">{nm.home.name}</p><p className="text-[11px] text-slate-500">{nm.home.club}</p></div>
             </div>
             <p className="font-display text-xl font-bold text-brand-light">VS</p>
             <div className="flex flex-col items-center gap-2 text-center">
-              <Avatar name={nm.away.name} size={56} tint="slate" />
+              <Avatar name={nm.away.name} size={56} tint="slate" playerId={nm.away.playerId} imageUrl={nm.away.avatarUrl} />
               <div><p className="text-sm font-bold text-white">{nm.away.name}</p><p className="text-[11px] text-slate-500">{nm.away.club}</p></div>
             </div>
           </div>
@@ -827,11 +870,11 @@ export function TournamentHub({ slug = "g2x-kano-cup", data }: { slug?: string; 
         })}
       </nav>
       <div className="mt-4 rounded-xl border border-white/10 bg-navy/60 p-3 text-center">
-        <Avatar name={HUB.me.name} size={48} />
+        <Avatar name={HUB.me.name} size={48} playerId={HUB.me.playerId} imageUrl={HUB.me.avatarUrl} />
         <p className="mt-2 flex items-center justify-center gap-1 text-sm font-bold text-white">{HUB.me.name} {HUB.me.verified && <Icon name="verified" size={13} className="text-brand-light" />}</p>
         <p className="text-xs text-slate-500">@{HUB.me.username}</p>
         <span className="mt-1.5 inline-flex items-center gap-1 rounded-md bg-brand/15 px-2 py-0.5 text-[11px] font-semibold text-brand-light"><Icon name="shield" size={11} /> Tournament Player</span>
-        <Link href={`/arena/g2x-kano-cup`} className="mt-3 flex items-center justify-center gap-1.5 text-xs font-semibold text-danger hover:text-[#f87171]"><Icon name="logout" size={13} /> Leave Tournament</Link>
+        <Link href={`/arena/${slug}`} className="mt-3 flex items-center justify-center gap-1.5 text-xs font-semibold text-danger hover:text-[#f87171]"><Icon name="logout" size={13} /> Leave Tournament</Link>
       </div>
     </aside>
   );
@@ -845,8 +888,19 @@ export function TournamentHub({ slug = "g2x-kano-cup", data }: { slug?: string; 
         <span className="font-display text-lg font-bold text-white">G2<span className="text-brand-light">X</span></span>
         <span className="text-sm font-semibold text-white">{matchOpen ? "Match Detail" : VIEW_TITLE[view]}</span>
         <div className="flex items-center gap-3">
-          <Icon name="bell" size={18} className="text-slate-300" />
-          <Avatar name={HUB.me.name} size={28} />
+          <Link
+            href="/dashboard/notifications"
+            aria-label="Notifications"
+            className="relative flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-white/5 text-slate-300 transition hover:text-brand-light"
+          >
+            <Icon name="bell" size={18} />
+            {unread > 0 && (
+              <span className="absolute -right-1 -top-1 flex h-4 min-w-[1rem] items-center justify-center rounded-full bg-danger px-1 text-[10px] font-bold text-white ring-2 ring-navy">
+                {notifyBadge}
+              </span>
+            )}
+          </Link>
+          <Avatar name={HUB.me.name} size={28} playerId={HUB.me.playerId} imageUrl={HUB.me.avatarUrl} />
         </div>
       </header>
 
@@ -878,7 +932,7 @@ export function TournamentHub({ slug = "g2x-kano-cup", data }: { slug?: string; 
               <button onClick={() => setMenuOpen(false)}><Icon name="close" size={20} className="text-slate-400" /></button>
             </div>
             <div className="mb-4 flex items-center gap-3 rounded-xl border border-white/10 bg-navy/60 p-3">
-              <Avatar name={HUB.me.name} size={44} />
+              <Avatar name={HUB.me.name} size={44} playerId={HUB.me.playerId} imageUrl={HUB.me.avatarUrl} />
               <div>
                 <p className="flex items-center gap-1 text-sm font-bold text-white">{HUB.me.name} {HUB.me.verified && <Icon name="verified" size={12} className="text-brand-light" />}</p>
                 <p className="text-xs text-slate-500">@{HUB.me.username}</p>

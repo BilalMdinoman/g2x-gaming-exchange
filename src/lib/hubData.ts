@@ -15,9 +15,27 @@ export type HubData = {
     status: string; format: string; formatType: "group_knockout" | "league";
     players: number; entryFee: string; prizePool: string; statusLabel: string; organizer: string;
   };
-  me: { name: string; username: string; club: string; verified: boolean };
+  me: {
+    name: string;
+    username: string;
+    club: string;
+    verified: boolean;
+    playerId?: string;
+    avatarUrl?: string | null;
+  };
   myStats: { matches: number; wins: number; draws: number; losses: number; points: number; position: string };
-  nextMatch: { matchId: string; matchday: string; home: { name: string; club: string }; away: { name: string; club: string }; when: string; time: string; isHome: boolean; status: string; homeScore: number | null; awayScore: number | null } | null;
+  nextMatch: {
+    matchId: string;
+    matchday: string;
+    home: { name: string; club: string; playerId?: string; avatarUrl?: string | null };
+    away: { name: string; club: string; playerId?: string; avatarUrl?: string | null };
+    when: string;
+    time: string;
+    isHome: boolean;
+    status: string;
+    homeScore: number | null;
+    awayScore: number | null;
+  } | null;
   fixtures: HubFixture[];
   standings: HubStanding[];
   results: HubResult[];
@@ -25,7 +43,7 @@ export type HubData = {
   topAssists: { pos: number; player: string; assists: number; mine?: boolean }[];
   announcements: { title: string; body: string; time: string }[];
   chat: { user: string; admin: boolean; text: string; time: string }[];
-  players: { name: string; club: string; mine?: boolean }[];
+  players: { name: string; club: string; mine?: boolean; playerId?: string; avatarUrl?: string | null }[];
   rules: string[];
   groups: { name: string; rows: HubStanding[] }[];
   bracket: BracketMatch[];
@@ -66,34 +84,81 @@ export async function getHubData(t: TournamentRow, userId: string | null): Promi
     getMatches(t.id),
     getTournamentPlayers(t.id),
     getTournamentAnnouncements(t.id),
-    userId ? supabase.from("profiles").select("display_name, username").eq("id", userId).maybeSingle() : Promise.resolve({ data: null }),
+    userId ? supabase.from("profiles").select("display_name, username, avatar_url").eq("id", userId).maybeSingle() : Promise.resolve({ data: null }),
     userId ? supabase.from("tournament_registrations").select("team_name").eq("tournament_id", t.id).eq("player_id", userId).maybeSingle() : Promise.resolve({ data: null }),
     supabase.from("chat_messages").select("body, created_at, user_id, user:profiles!chat_messages_user_id_fkey(display_name, username)").eq("scope", "tournament").eq("tournament_id", t.id).order("created_at", { ascending: true }).limit(50),
   ]);
 
   // player meta (name + club + id) from the public roster, plus any match players.
-  const meta: Record<string, { name: string; club: string }> = {};
-  roster.forEach((p: any) => { meta[p.player_id] = { name: p.display_name || p.username || "Player", club: p.country || "G2X Player" }; });
+  const meta: Record<string, { name: string; club: string; avatarUrl: string | null }> = {};
+  roster.forEach((p: any) => {
+    meta[p.player_id] = {
+      name: p.display_name || p.username || "Player",
+      club: p.country || "G2X Player",
+      avatarUrl: p.avatar_url ?? null,
+    };
+  });
   matches.forEach((m: any) => {
-    if (m.home_id && !meta[m.home_id]) meta[m.home_id] = { name: m.home?.display_name || m.home?.username || "Player", club: "" };
-    if (m.away_id && !meta[m.away_id]) meta[m.away_id] = { name: m.away?.display_name || m.away?.username || "Player", club: "" };
+    if (m.home_id && !meta[m.home_id]) {
+      meta[m.home_id] = {
+        name: m.home?.display_name || m.home?.username || "Player",
+        club: "",
+        avatarUrl: m.home?.avatar_url ?? null,
+      };
+    }
+    if (m.away_id && !meta[m.away_id]) {
+      meta[m.away_id] = {
+        name: m.away?.display_name || m.away?.username || "Player",
+        club: "",
+        avatarUrl: m.away?.avatar_url ?? null,
+      };
+    }
+  });
+  standings.forEach((s: any) => {
+    if (s.player_id && !meta[s.player_id]) {
+      meta[s.player_id] = {
+        name: s.display_name || s.username || "Player",
+        club: "",
+        avatarUrl: s.avatar_url ?? null,
+      };
+    } else if (s.player_id && meta[s.player_id] && s.avatar_url) {
+      meta[s.player_id].avatarUrl = s.avatar_url;
+    }
   });
   const nameOf = (id: string | null) => (id && meta[id]?.name) || "TBD";
   const clubOf = (id: string | null) => (id && meta[id]?.club) || "";
+  const avatarOf = (id: string | null) => (id && meta[id]?.avatarUrl) ?? null;
   const isMine = (m: any) => !!userId && (m.home_id === userId || m.away_id === userId);
 
   const toFixture = (m: any): HubFixture => ({
-    home: nameOf(m.home_id), homeClub: clubOf(m.home_id),
-    away: nameOf(m.away_id), awayClub: clubOf(m.away_id),
-    homeScore: m.home_score, awayScore: m.away_score,
+    home: nameOf(m.home_id),
+    homeClub: clubOf(m.home_id),
+    away: nameOf(m.away_id),
+    awayClub: clubOf(m.away_id),
+    homePlayerId: m.home_id ?? undefined,
+    awayPlayerId: m.away_id ?? undefined,
+    homeAvatarUrl: avatarOf(m.home_id),
+    awayAvatarUrl: avatarOf(m.away_id),
+    homeScore: m.home_score,
+    awayScore: m.away_score,
     status: m.status === "completed" ? "completed" : "scheduled",
     time: m.status === "completed" ? undefined : timeLabel(m.scheduled_at),
     mine: isMine(m),
   });
 
   const stand: HubStanding[] = standings.map((s: any, i: number) => ({
-    pos: i + 1, player: s.display_name || s.username || "Player",
-    p: s.played, w: s.wins, d: s.draws, l: s.losses, gf: s.goals_for, ga: s.goals_against, gd: s.goal_difference, pts: s.points,
+    pos: i + 1,
+    player: s.display_name || s.username || "Player",
+    playerId: s.player_id,
+    avatarUrl: s.avatar_url ?? avatarOf(s.player_id),
+    p: s.played,
+    w: s.wins,
+    d: s.draws,
+    l: s.losses,
+    gf: s.goals_for,
+    ga: s.goals_against,
+    gd: s.goal_difference,
+    pts: s.points,
     mine: s.player_id === userId,
   }));
 
@@ -101,8 +166,21 @@ export async function getHubData(t: TournamentRow, userId: string | null): Promi
   const results: HubResult[] = matches
     .filter((m: any) => m.status === "completed" || m.status === "reported")
     .map((m: any) => ({
-      matchday: `Matchday ${m.round}`, home: nameOf(m.home_id), homeClub: clubOf(m.home_id), away: nameOf(m.away_id), awayClub: clubOf(m.away_id),
-      homeScore: m.home_score, awayScore: m.away_score, date: dateLabel(m.scheduled_at), verified: m.status === "completed", upcoming: false, mine: isMine(m),
+      matchday: `Matchday ${m.round}`,
+      home: nameOf(m.home_id),
+      homeClub: clubOf(m.home_id),
+      away: nameOf(m.away_id),
+      awayClub: clubOf(m.away_id),
+      homePlayerId: m.home_id ?? undefined,
+      awayPlayerId: m.away_id ?? undefined,
+      homeAvatarUrl: avatarOf(m.home_id),
+      awayAvatarUrl: avatarOf(m.away_id),
+      homeScore: m.home_score,
+      awayScore: m.away_score,
+      date: dateLabel(m.scheduled_at),
+      verified: m.status === "completed",
+      upcoming: false,
+      mine: isMine(m),
     }));
 
   const rounds = [...new Set(matches.map((m: any) => m.round))].sort((a, b) => (a as number) - (b as number));
@@ -124,8 +202,18 @@ export async function getHubData(t: TournamentRow, userId: string | null): Promi
     ? {
         matchId: myNext.id,
         matchday: `Matchday ${myNext.round}`,
-        home: { name: nameOf(myNext.home_id), club: clubOf(myNext.home_id) },
-        away: { name: nameOf(myNext.away_id), club: clubOf(myNext.away_id) },
+        home: {
+          name: nameOf(myNext.home_id),
+          club: clubOf(myNext.home_id),
+          playerId: myNext.home_id ?? undefined,
+          avatarUrl: avatarOf(myNext.home_id),
+        },
+        away: {
+          name: nameOf(myNext.away_id),
+          club: clubOf(myNext.away_id),
+          playerId: myNext.away_id ?? undefined,
+          avatarUrl: avatarOf(myNext.away_id),
+        },
         when: whenLabel(myNext.scheduled_at),
         time: timeLabel(myNext.scheduled_at),
         isHome: myNext.home_id === userId,
@@ -135,7 +223,13 @@ export async function getHubData(t: TournamentRow, userId: string | null): Promi
       }
     : null;
 
-  const players = roster.map((p: any) => ({ name: p.display_name || p.username || "Player", club: p.country || "G2X Player", mine: p.player_id === userId }));
+  const players = roster.map((p: any) => ({
+    name: p.display_name || p.username || "Player",
+    club: p.country || "G2X Player",
+    mine: p.player_id === userId,
+    playerId: p.player_id,
+    avatarUrl: p.avatar_url ?? null,
+  }));
 
   const chat = (chatRows as any[] ?? []).map((c) => ({
     user: c.user?.display_name || c.user?.username || "Player",
@@ -171,6 +265,8 @@ export async function getHubData(t: TournamentRow, userId: string | null): Promi
       username: (profile as any)?.username || "player",
       club: (myReg as any)?.team_name || "",
       verified: true,
+      playerId: userId ?? undefined,
+      avatarUrl: (profile as any)?.avatar_url ?? null,
     },
     myStats,
     nextMatch,

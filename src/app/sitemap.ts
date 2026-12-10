@@ -1,7 +1,8 @@
 import type { MetadataRoute } from "next";
 import { getListings } from "@/lib/queries";
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://g2x.netlify.app";
+const SITE_URL =
+  process.env.NEXT_PUBLIC_SITE_URL || "https://g2x-gaming-exchang.netlify.app";
 
 export const dynamic = "force-dynamic";
 

@@ -1,13 +1,18 @@
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import { getSupabasePublicEnv } from "@/lib/supabase/env";
 
 // Supabase client for use on the server (Server Components, Route Handlers, Actions).
 export async function createClient() {
   const cookieStore = await cookies();
+  const env = getSupabasePublicEnv();
+  if (!env) {
+    throw new Error(
+      "Missing NEXT_PUBLIC_SUPABASE_URL or NEXT_PUBLIC_SUPABASE_ANON_KEY. See .env.example."
+    );
+  }
 
-  return createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+  return createServerClient(env.url, env.anonKey,
     {
       cookies: {
         getAll() {

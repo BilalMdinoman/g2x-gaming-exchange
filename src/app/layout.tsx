@@ -6,9 +6,11 @@ import { SupportWidget } from "@/components/SupportWidget";
 import { NotificationPrompt } from "@/components/NotificationPrompt";
 import { PresenceHeartbeat } from "@/components/PresenceHeartbeat";
 import { createClient } from "@/lib/supabase/server";
+import { getSupabasePublicEnv } from "@/lib/supabase/env";
 import { getUnreadCount } from "@/lib/notifications";
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://g2x.netlify.app";
+const SITE_URL =
+  process.env.NEXT_PUBLIC_SITE_URL || "https://g2x-gaming-exchang.netlify.app";
 const SITE_DESCRIPTION =
   "G2X — The Gaming Exchange. A competitive gaming platform where players connect, compete, trade and build their gaming identity. From tournaments and player rankings to a trusted marketplace for gaming accounts and digital gaming assets.";
 
@@ -66,25 +68,35 @@ export default async function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
+  type LayoutUser = {
+    id: string;
+    email?: string | null;
+    user_metadata?: { display_name?: string };
+  };
+  let user: LayoutUser | null = null;
   let isAdmin = false;
   let avatarUrl: string | null = null;
   let profileName: string | null = null;
   let unreadCount = 0;
-  if (user) {
-    const { data: profile } = await supabase
-      .from("profiles")
-      .select("role, avatar_url, display_name")
-      .eq("id", user.id)
-      .maybeSingle();
-    isAdmin = profile?.role === "admin";
-    avatarUrl = profile?.avatar_url ?? null;
-    profileName = profile?.display_name ?? null;
-    unreadCount = await getUnreadCount();
+
+  if (getSupabasePublicEnv()) {
+    const supabase = await createClient();
+    const {
+      data: { user: authedUser },
+    } = await supabase.auth.getUser();
+    user = authedUser;
+
+    if (user) {
+      const { data: profile } = await supabase
+        .from("profiles")
+        .select("role, avatar_url, display_name")
+        .eq("id", user.id)
+        .maybeSingle();
+      isAdmin = profile?.role === "admin";
+      avatarUrl = profile?.avatar_url ?? null;
+      profileName = profile?.display_name ?? null;
+      unreadCount = await getUnreadCount();
+    }
   }
 
   const displayName =

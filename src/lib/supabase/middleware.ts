@@ -1,60 +1,79 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { getSupabasePublicEnv } from "@/lib/supabase/env";
 
 // Routes that require a logged-in user. Checked server-side on every request.
 const PROTECTED_PREFIXES = ["/dashboard", "/sell", "/admin", "/checkout", "/messages"];
 
-export async function updateSession(request: NextRequest) {
-  let supabaseResponse = NextResponse.next({ request });
-
-  const supabase = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-    {
-      cookies: {
-        getAll() {
-          return request.cookies.getAll();
-        },
-        setAll(cookiesToSet) {
-          cookiesToSet.forEach(({ name, value }) =>
-            request.cookies.set(name, value)
-          );
-          supabaseResponse = NextResponse.next({ request });
-          cookiesToSet.forEach(({ name, value, options }) =>
-            supabaseResponse.cookies.set(name, value, options)
-          );
-        },
-      },
-    }
-  );
-
-  // IMPORTANT: do not run code between createServerClient and getUser().
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  const path = request.nextUrl.pathname;
-  // Match a prefix exactly or followed by "/" so "/seller" isn't caught by "/sell".
+function pathNeedsAuth(path: string): boolean {
+  const onCreate = path === "/create-gaming-profile";
   const isProtected = PROTECTED_PREFIXES.some(
     (p) => path === p || path.startsWith(p + "/")
   );
-  const onCreate = path === "/create-gaming-profile";
+  return isProtected || onCreate;
+}
 
-  // Login required for protected routes + the onboarding page.
-  if ((isProtected || onCreate) && !user) {
-    const url = request.nextUrl.clone();
-    url.pathname = "/login";
-    url.searchParams.set("redirect", path);
-    return NextResponse.redirect(url);
+function redirectToLogin(request: NextRequest, path: string) {
+  const url = request.nextUrl.clone();
+  url.pathname = "/login";
+  url.searchParams.set("redirect", path);
+  return NextResponse.redirect(url);
+}
+
+export async function updateSession(request: NextRequest) {
+  const path = request.nextUrl.pathname;
+  const needsAuth = pathNeedsAuth(path);
+
+  const env = getSupabasePublicEnv();
+  if (!env) {
+    // Misconfigured deploy: never hang the edge function on a dead network call.
+    if (needsAuth) return redirectToLogin(request, path);
+    return NextResponse.next({ request });
   }
 
-  // Mandatory onboarding: a signed-in user who hasn't completed their Gaming
-  // Profile cannot reach the dashboard — send them to /create-gaming-profile.
-  // Decided here (before the page renders) so the dashboard never flashes.
+  let supabaseResponse = NextResponse.next({ request });
+
+  const supabase = createServerClient(env.url, env.anonKey, {
+    cookies: {
+      getAll() {
+        return request.cookies.getAll();
+      },
+      setAll(cookiesToSet) {
+        cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
+        supabaseResponse = NextResponse.next({ request });
+        cookiesToSet.forEach(({ name, value, options }) =>
+          supabaseResponse.cookies.set(name, value, options)
+        );
+      },
+    },
+  });
+
+  let user: { id: string } | null = null;
+  try {
+    const { data } = await supabase.auth.getUser();
+    user = data.user;
+  } catch {
+    if (needsAuth) return redirectToLogin(request, path);
+    return supabaseResponse;
+  }
+
+  const onCreate = path === "/create-gaming-profile";
+  const isProtected = PROTECTED_PREFIXES.some(
+    (p) => path === p || path.startsWith(p + "/")
+  );
+
+  if ((isProtected || onCreate) && !user) {
+    return redirectToLogin(request, path);
+  }
+
   if (user && (isProtected || onCreate)) {
-    let onboarded = true; // fail-open (e.g. before migration 0029 is applied)
+    let onboarded = true;
     try {
-      const { data, error } = await supabase.from("profiles").select("onboarded").eq("id", user.id).maybeSingle();
+      const { data, error } = await supabase
+        .from("profiles")
+        .select("onboarded")
+        .eq("id", user.id)
+        .maybeSingle();
       if (!error && data) onboarded = (data as { onboarded?: boolean }).onboarded !== false;
     } catch {
       onboarded = true;

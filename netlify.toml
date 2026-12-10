@@ -1,2 +1,10 @@
 [build]
   command = "npm run build"
+
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
+
+[build.environment]
+  NODE_VERSION = "20"
+  # package.json uses React 19 while some transitive peers still expect 18
+  NPM_FLAGS = "--legacy-peer-deps"
